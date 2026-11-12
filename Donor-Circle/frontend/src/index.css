@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {  /* =========================================
+     PRIMARY — Soft Pistachio
+     Main brand color
+  ========================================== */
+
+  --color-primary-50: #f4faf4;
+  --color-primary-100: #e3f2e3;
+  --color-primary-200: #c5e3c5;
+  --color-primary-300: #a1d0a1;
+  --color-primary-400: #8fbf8f;
+  --color-primary-500: #6fa86f;
+  --color-primary-600: #558a55;
+  --color-primary-700: #446e44;
+  --color-primary-800: #375737;
+  --color-primary-900: #2c452c;
+
+
+  /* =========================================
+     ACCENT — Soft Coral
+     Buttons / highlights / active states
+  ========================================== */
+
+  --color-accent-50: #fdf1ec;
+  --color-accent-100: #fbdcd0;
+  --color-accent-200: #f6bda6;
+  --color-accent-300: #f0997b;
+  --color-accent-400: #e67e5c;
+  --color-accent-500: #d1653f;
+  --color-accent-600: #ac4f2f;
+  --color-accent-700: #874026;
+  --color-accent-800: #64301d;
+  --color-accent-900: #452013;}
