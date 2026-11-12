@@ -1,3 +1,4 @@
 [build]
+  base = "Donor-Circle/frontend"
   command = "npm run build"
   publish = "dist"
