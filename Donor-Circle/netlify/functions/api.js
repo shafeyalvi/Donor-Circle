@@ -1,23 +1,23 @@
-process.env.VERCEL = "1";
-
 const serverless = require("serverless-http");
-const mongoose = require("mongoose");
 const app = require("../../backend/server");
 
-const serverlessHandler = serverless(app);
+const handle = serverless(app);
 
 exports.handler = async (event, context) => {
-  try {
-    if (mongoose.connection.readyState !== 1) {
-      await mongoose.connect(process.env.MONGO_URI);
-    }
+  context.callbackWaitsForEmptyEventLoop = false;
 
-    return await serverlessHandler(event, context);
-  } catch (error) {
-    console.error("Netlify API Error:", error);
+  event.path = event.path.replace(/^\/\.netlify\/functions\/api/, "");
+  if (!event.path.startsWith("/api")) event.path = "/api" + event.path;
+
+  try {
+    await app.connectDB();
+  } catch (err) {
+    console.error("DB connection failed:", err);
     return {
       statusCode: 500,
-      body: JSON.stringify({ message: "Server connection failed" })
+      body: JSON.stringify({ message: "Database connection failed" }),
     };
   }
+
+  return handle(event, context);
 };
