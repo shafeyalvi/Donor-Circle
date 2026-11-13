@@ -110,19 +110,26 @@ exports.registerUser = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
 // LOGIN
 exports.loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    console.log("LOGIN content-type:", req.headers["content-type"]);
+    console.log("LOGIN body keys:", Object.keys(req.body || {}));
 
-    // Check if user exists
-    const user = await User.findOne({ email });
+    const email = String(req.body?.email || "").trim();
+    const password = String(req.body?.password || "");
+
+    // Check if user exists (case-insensitive email)
+    const user = await User.findOne({ email }).collation({ locale: "en", strength: 2 });
+    console.log("LOGIN user found:", !!user);
     if (!user) {
       return res.status(400).json({ message: "Invalid email or password" });
     }
 
     // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
+    console.log("LOGIN password match:", isMatch);
     if (!isMatch) {
       return res.status(400).json({ message: "Invalid email or password" });
     }
@@ -153,6 +160,7 @@ exports.loginUser = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
 // Update logged-in user's profile
 exports.updateProfile = async (req, res) => {
   try {
@@ -188,7 +196,6 @@ exports.updateProfile = async (req, res) => {
   }
 };
 
-
 // Change password
 exports.changePassword = async (req, res) => {
   try {
@@ -215,6 +222,7 @@ exports.changePassword = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
 // Get logged-in user's own profile
 exports.getProfile = async (req, res) => {
   try {
