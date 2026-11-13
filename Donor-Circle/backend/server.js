@@ -17,6 +17,21 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use((req, res, next) => {
+  try {
+    const type = req.headers["content-type"] || "";
+    if (type.includes("application/json")) {
+      if (Buffer.isBuffer(req.body)) {
+        req.body = JSON.parse(req.body.toString("utf8"));
+      } else if (typeof req.body === "string") {
+        req.body = JSON.parse(req.body);
+      }
+    }
+  } catch (e) {
+    req.body = {};
+  }
+  next();
+});
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.get("/api/health", (req, res) => {
