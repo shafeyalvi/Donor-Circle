@@ -1,4 +1,15 @@
 [build]
-  base = "Donor-Circle/frontend"
-  command = "npm run build"
-  publish = "dist"
+  base = "Donor-Circle"
+  command = "npm install --prefix backend && npm install --prefix netlify/functions && npm install --prefix frontend && npm run build --prefix frontend"
+  publish = "frontend/dist"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
