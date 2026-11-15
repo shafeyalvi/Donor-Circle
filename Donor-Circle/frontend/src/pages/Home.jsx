@@ -65,7 +65,7 @@ const Home = () => {
   id="home"
   className="relative overflow-hidden bg-white-100"
 >
-  <div className="relative mx-auto max-w-7xl px-6 pt-16 lg:px-8 lg:pt-20">
+  <div className="relative mx-auto max-w-7xl px-6 pt-28 lg:px-8 lg:pt-32">
 
     <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent-500">
       Donate / Volunteer / Create Change
