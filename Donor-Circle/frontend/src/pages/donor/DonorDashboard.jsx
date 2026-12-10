@@ -24,8 +24,6 @@ const ICON_PATHS = {
   building:
     '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-  package:
-    '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
   utensils:
     '<path d="M3 2v7a3 3 0 0 0 6 0V2"/><path d="M6 2v20"/><path d="M18 15V2c-2.2 0-4 2.2-4 6.5V13h4v9"/>',
   book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
@@ -54,6 +52,7 @@ function Icon({ name, className = "h-5 w-5" }) {
   );
 }
 
+/* ---------- Category styles ---------- */
 const CATEGORY_ICON = {
   "Food & Ration": "utensils",
   Education: "book",
@@ -61,6 +60,15 @@ const CATEGORY_ICON = {
   Clothing: "shirt",
   Shelter: "home",
   Water: "droplet",
+};
+
+const CATEGORY_STYLE = {
+  "Food & Ration": "from-accent-400 via-accent-500 to-accent-600",
+  Education: "from-primary-400 via-primary-500 to-primary-600",
+  Medical: "from-primary-500 via-primary-600 to-primary-800",
+  Clothing: "from-accent-300 via-accent-400 to-accent-500",
+  Shelter: "from-primary-300 via-primary-400 to-primary-600",
+  Water: "from-primary-400 via-primary-500 to-accent-500",
 };
 
 /* ---------- Helpers ---------- */
@@ -98,16 +106,33 @@ const fetchList = async (url, headers) => {
 };
 
 /* ---------- Components ---------- */
-function StatCard({ icon, label, value, note, loading }) {
+const STAT_TONES = {
+  primary: {
+    tile: "bg-primary-600 text-white group-hover:bg-primary-700 group-hover:shadow-lg group-hover:shadow-primary-600/40",
+    bar: "from-primary-400 to-primary-600",
+  },
+  accent: {
+    tile: "bg-accent-500 text-white group-hover:bg-accent-600 group-hover:shadow-lg group-hover:shadow-accent-500/40",
+    bar: "from-accent-400 to-accent-600",
+  },
+};
+
+function StatCard({ icon, label, value, note, loading, tone = "primary" }) {
+  const t = STAT_TONES[tone];
   return (
-    <div className="rounded-2xl border border-primary-100 bg-white p-5 transition-shadow duration-300 hover:shadow-md">
+    <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-xl">
+      <span
+        className={`absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r transition-transform duration-500 group-hover:scale-x-100 ${t.bar}`}
+      />
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
+        <span
+          className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 ${t.tile}`}
+        >
           <Icon name={icon} className="h-5 w-5" />
         </span>
         <p className="text-sm font-medium text-slate-500">{label}</p>
       </div>
-      <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+      <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900 transition-colors duration-300 group-hover:text-primary-800">
         {loading ? "—" : value}
       </p>
       <p className="mt-1 text-xs text-slate-400">{note}</p>
@@ -134,28 +159,29 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
   const progress = getProgress(need);
   const image = need.image || need.imageUrl;
   const categoryIcon = CATEGORY_ICON[need.category] || "heart";
+  const gradient = CATEGORY_STYLE[need.category] || "from-primary-400 via-primary-500 to-primary-700";
 
   return (
     <article
       style={{ animationDelay: `${index * 70}ms` }}
-      className="portal-item group flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-lg sm:w-80"
+      className="portal-item group flex w-72 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-200 hover:shadow-2xl hover:shadow-primary-900/10 sm:w-80"
     >
-      <div className="relative h-40 overflow-hidden bg-primary-50">
+      <div className={`relative h-40 overflow-hidden bg-gradient-to-br ${gradient}`}>
         {image ? (
           <img
             src={image}
             alt={need.title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-primary-300">
-            <Icon name={categoryIcon} className="h-14 w-14" />
+          <div className="flex h-full items-center justify-center text-white/90 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6">
+            <Icon name={categoryIcon} className="h-16 w-16 drop-shadow-md" />
           </div>
         )}
 
         <span
-          className={`absolute left-3 top-3 rounded-md px-2.5 py-1 text-xs font-semibold ${
-            urgent ? "bg-accent-500 text-white" : "bg-white text-primary-800 shadow-sm"
+          className={`absolute left-3 top-3 rounded-md px-2.5 py-1 text-xs font-bold shadow-md ${
+            urgent ? "bg-accent-600 text-white" : "bg-white text-primary-800"
           }`}
         >
           {urgent ? "Urgent" : "Active"}
@@ -163,7 +189,7 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-accent-600">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-accent-600">
           <Icon name="mapPin" className="h-3.5 w-3.5" />
           <span>
             {need.category}
@@ -171,7 +197,7 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
           </span>
         </div>
 
-        <h3 className="mt-2 text-base font-semibold leading-snug text-slate-900">
+        <h3 className="mt-2 text-base font-semibold leading-snug text-slate-900 transition-colors duration-300 group-hover:text-primary-700">
           {need.title}
         </h3>
 
@@ -181,7 +207,7 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
 
         <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
           <Icon name="building" className="h-3.5 w-3.5" />
-          <span className="font-medium text-slate-700">{ngoName(need)}</span>
+          <span className="font-semibold text-primary-800">{ngoName(need)}</span>
         </div>
 
         {progress && (
@@ -190,11 +216,11 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
               <span className="text-slate-500">
                 {progress.done} of {progress.total} covered
               </span>
-              <span className="font-semibold text-primary-700">{progress.pct}%</span>
+              <span className="font-bold text-accent-600">{progress.pct}%</span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-primary-50">
               <div
-                className="h-full rounded-full bg-primary-500 transition-all duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-primary-400 to-primary-600 transition-all duration-700"
                 style={{ width: `${progress.pct}%` }}
               />
             </div>
@@ -205,10 +231,10 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
           <button
             onClick={() => onHelp(need)}
             disabled={sending || offered}
-            className={`portal-btn flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
+            className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-300 disabled:cursor-not-allowed ${
               offered
-                ? "bg-primary-50 text-primary-700"
-                : "bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-60"
+                ? "bg-primary-100 text-primary-800"
+                : "bg-primary-600 text-white shadow-md shadow-primary-600/20 hover:-translate-y-0.5 hover:bg-primary-700 hover:shadow-lg hover:shadow-primary-600/30 active:translate-y-0 disabled:opacity-60"
             }`}
           >
             {offered ? (
@@ -221,7 +247,10 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
             ) : (
               <>
                 I want to help
-                <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                <Icon
+                  name="arrowRight"
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                />
               </>
             )}
           </button>
@@ -342,10 +371,10 @@ function DonorDashboard() {
     carouselRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
 
   const stats = [
-    { icon: "clipboard", label: "Open needs", value: needs.length, note: "Across the community" },
-    { icon: "shield", label: "Verified NGOs", value: ngoCount, note: "Ready to make an impact" },
-    { icon: "handshake", label: "Offers sent", value: responses.length, note: "Your giving activity" },
-    { icon: "bell", label: "Unread updates", value: unreadCount, note: "From your circle" },
+    { icon: "clipboard", label: "Open needs", value: needs.length, note: "Across the community", tone: "primary" },
+    { icon: "shield", label: "Verified NGOs", value: ngoCount, note: "Ready to make an impact", tone: "accent" },
+    { icon: "handshake", label: "Offers sent", value: responses.length, note: "Your giving activity", tone: "primary" },
+    { icon: "bell", label: "Unread updates", value: unreadCount, note: "From your circle", tone: "accent" },
   ];
 
   return (
@@ -355,24 +384,29 @@ function DonorDashboard() {
       <div className="portal-page min-h-screen bg-slate-50 px-4 pb-16 pt-28 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-7xl space-y-12">
 
-          {/* Header */}
-          <section className="flex flex-wrap items-end justify-between gap-6 border-b border-slate-200 pb-8">
-            <div>
-              <p className="text-sm font-medium text-accent-600">Donor workspace</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                Welcome back, {donorName}
-              </h1>
-              <p className="mt-2 text-base text-slate-500">
-                Your generosity is creating real change.
-              </p>
-            </div>
+          {/* Header banner */}
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-800 via-primary-700 to-primary-600 p-7 text-white shadow-xl shadow-primary-900/20 sm:p-10">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent-500/30 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-20 right-1/3 h-48 w-48 rounded-full bg-primary-300/20 blur-3xl" />
 
-            <button
-              onClick={() => needsRef.current?.scrollIntoView({ behavior: "smooth" })}
-              className="portal-btn rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700"
-            >
-              Explore needs
-            </button>
+            <div className="relative flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="text-sm font-semibold text-accent-200">Donor workspace</p>
+                <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+                  Welcome back, {donorName}
+                </h1>
+                <p className="mt-2 text-base text-primary-100">
+                  Your generosity is creating real change.
+                </p>
+              </div>
+
+              <button
+                onClick={() => needsRef.current?.scrollIntoView({ behavior: "smooth" })}
+                className="portal-btn rounded-lg bg-accent-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-accent-900/30 hover:-translate-y-0.5 hover:bg-accent-600 hover:shadow-xl"
+              >
+                Explore needs
+              </button>
+            </div>
           </section>
 
           {/* Stats */}
@@ -392,23 +426,23 @@ function DonorDashboard() {
                   <button
                     onClick={() => scrollCarousel(-1)}
                     aria-label="Previous"
-                    className="portal-chip flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-all duration-200 hover:-translate-x-0.5 hover:border-primary-600 hover:bg-primary-600 hover:text-white"
                   >
                     <Icon name="chevronLeft" className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => scrollCarousel(1)}
                     aria-label="Next"
-                    className="portal-chip flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-all duration-200 hover:translate-x-0.5 hover:border-primary-600 hover:bg-primary-600 hover:text-white"
                   >
                     <Icon name="chevronRight" className="h-4 w-4" />
                   </button>
                   <Link
                     to="/donor/needs"
-                    className="ml-3 flex items-center gap-1 text-sm font-semibold text-primary-700 hover:text-primary-800"
+                    className="group ml-3 flex items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-accent-600"
                   >
                     View all
-                    <Icon name="arrowRight" className="h-4 w-4" />
+                    <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                 </div>
               }
@@ -417,17 +451,17 @@ function DonorDashboard() {
             {loading ? (
               <div className="flex gap-5 overflow-hidden">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-80 w-72 shrink-0 animate-pulse rounded-2xl bg-slate-200 sm:w-80" />
+                  <div key={i} className="h-80 w-72 shrink-0 animate-pulse rounded-2xl bg-primary-100 sm:w-80" />
                 ))}
               </div>
             ) : needs.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+              <div className="rounded-2xl border border-dashed border-primary-200 bg-white px-6 py-12 text-center text-sm text-slate-500">
                 No live needs right now. Check back soon.
               </div>
             ) : (
               <div
                 ref={carouselRef}
-                className="flex snap-x gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex snap-x gap-5 overflow-x-auto px-1 pb-6 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {needs.map((need, index) => (
                   <NeedCard
@@ -447,7 +481,7 @@ function DonorDashboard() {
           <section className="grid gap-6 lg:grid-cols-3">
 
             {/* Your activity */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <SectionHeader eyebrow="Your activity" title="Giving in motion" />
 
               <div className="space-y-3">
@@ -460,8 +494,9 @@ function DonorDashboard() {
                 {recentResponses.map((r) => (
                   <div
                     key={r._id}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50/40"
+                    className="group relative flex items-start justify-between gap-3 overflow-hidden rounded-xl border border-slate-100 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-200 hover:bg-accent-50/40 hover:shadow-md"
                   >
+                    <span className="absolute inset-y-0 left-0 w-1 bg-accent-500 scale-y-50 opacity-0 transition-all duration-300 group-hover:scale-y-100 group-hover:opacity-100" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">
                         {r.need?.title || "Offer sent"}
@@ -474,8 +509,8 @@ function DonorDashboard() {
                     <span
                       className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${
                         r.status === "Accepted"
-                          ? "bg-primary-100 text-primary-800"
-                          : "bg-accent-50 text-accent-700"
+                          ? "bg-primary-600 text-white"
+                          : "bg-accent-100 text-accent-700"
                       }`}
                     >
                       {r.status || "Pending"}
@@ -486,25 +521,25 @@ function DonorDashboard() {
 
               <Link
                 to="/donor/ngos"
-                className="mt-6 flex items-center justify-between rounded-xl bg-primary-50 px-4 py-3.5 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100"
+                className="group mt-6 flex items-center justify-between rounded-xl bg-gradient-to-r from-primary-600 to-primary-500 px-4 py-3.5 text-sm font-semibold text-white shadow-md shadow-primary-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary-600/30"
               >
                 Meet trusted organisations
-                <Icon name="arrowRight" className="h-4 w-4" />
+                <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
 
             {/* Latest updates */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
               <SectionHeader
                 eyebrow="Stay connected"
                 title="Latest updates"
                 action={
                   <Link
                     to="/donor/notifications"
-                    className="flex items-center gap-1 text-sm font-semibold text-primary-700 hover:text-primary-800"
+                    className="group flex items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-accent-600"
                   >
                     All notifications
-                    <Icon name="arrowRight" className="h-4 w-4" />
+                    <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                 }
               />
@@ -515,11 +550,16 @@ function DonorDashboard() {
                 )}
 
                 {recentNotifications.map((n) => (
-                  <div key={n._id} className="flex items-center justify-between gap-4 py-4">
+                  <div
+                    key={n._id}
+                    className={`flex items-center justify-between gap-4 rounded-lg px-3 py-4 transition-all duration-300 hover:bg-primary-50/60 hover:pl-4 ${
+                      n.read ? "" : "bg-accent-50/30"
+                    }`}
+                  >
                     <div className="flex min-w-0 items-start gap-3">
                       <span
-                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          n.read ? "bg-slate-100 text-slate-400" : "bg-accent-50 text-accent-600"
+                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 hover:scale-110 ${
+                          n.read ? "bg-slate-100 text-slate-400" : "bg-accent-500 text-white"
                         }`}
                       >
                         <Icon name="bell" className="h-4 w-4" />
@@ -536,14 +576,14 @@ function DonorDashboard() {
                     </div>
 
                     {n.read ? (
-                      <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-slate-400">
+                      <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary-600">
                         <Icon name="check" className="h-3.5 w-3.5" />
                         Read
                       </span>
                     ) : (
                       <button
                         onClick={() => markRead(n._id)}
-                        className="portal-chip shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-primary-300 hover:text-primary-700"
+                        className="shrink-0 rounded-lg border border-primary-200 px-3 py-1.5 text-xs font-semibold text-primary-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-600 hover:bg-primary-600 hover:text-white hover:shadow-md"
                       >
                         Mark as read
                       </button>
@@ -554,20 +594,20 @@ function DonorDashboard() {
             </div>
           </section>
 
-          {/* Footer note */}
-          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary-700 px-7 py-6 text-white">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+          {/* Footer band */}
+          <section className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-accent-600 via-accent-500 to-accent-400 px-7 py-6 text-white shadow-lg shadow-accent-900/20 transition-shadow duration-300 hover:shadow-xl">
+            <div className="flex items-center gap-4">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110">
                 <Icon name="heart" className="h-5 w-5" />
               </span>
               <div>
-                <p className="font-semibold">Small acts, big impact.</p>
-                <p className="text-sm text-primary-100">Your kindness can change someone's life.</p>
+                <p className="font-bold">Small acts, big impact.</p>
+                <p className="text-sm text-accent-50">Your kindness can change someone's life.</p>
               </div>
             </div>
             <Link
               to="/donor/needs"
-              className="portal-btn rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50"
+              className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-accent-700 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-50 hover:shadow-lg"
             >
               Browse all needs
             </Link>
@@ -578,8 +618,8 @@ function DonorDashboard() {
       {/* Toast */}
       {toast && (
         <div
-          className={`portal-item fixed bottom-6 right-6 z-[70] flex max-w-sm items-center gap-3 rounded-xl px-5 py-4 text-sm font-medium text-white shadow-lg ${
-            toast.type === "success" ? "bg-primary-700" : "bg-accent-600"
+          className={`portal-item fixed bottom-6 right-6 z-[70] flex max-w-sm items-center gap-3 rounded-xl px-5 py-4 text-sm font-medium text-white shadow-2xl ${
+            toast.type === "success" ? "bg-primary-600" : "bg-accent-600"
           }`}
         >
           <Icon name={toast.type === "success" ? "check" : "alert"} className="h-5 w-5 shrink-0" />
