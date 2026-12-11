@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import DonorNavbar from "../../components/DonorNavbar";
+import { API_URL } from "../../config";
 
-const API = "http://localhost:5000/api";
+const API = `${API_URL}/api`;
 const DEFAULT_MESSAGE = "I would like to help with this need.";
 const ACCENT_BG = { backgroundColor: "var(--color-accent-400)" };
 
