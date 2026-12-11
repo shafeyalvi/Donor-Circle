@@ -4,6 +4,7 @@ import DonorNavbar from "../../components/DonorNavbar";
 
 const API = "http://localhost:5000/api";
 const DEFAULT_MESSAGE = "I would like to help with this need.";
+const ACCENT_BG = { backgroundColor: "var(--color-accent-400)" };
 
 /* ---------- Icons (inline SVG, no extra packages) ---------- */
 const ICON_PATHS = {
@@ -63,12 +64,12 @@ const CATEGORY_ICON = {
 };
 
 const CATEGORY_STYLE = {
-  "Food & Ration": "from-accent-300 via-accent-400 to-accent-500",
+  "Food & Ration": "from-accent-400 via-accent-500 to-accent-600",
   Education: "from-primary-400 via-primary-500 to-primary-600",
   Medical: "from-primary-500 via-primary-600 to-primary-800",
-  Clothing: "from-accent-200 via-accent-300 to-accent-400",
+  Clothing: "from-accent-300 via-accent-400 to-accent-500",
   Shelter: "from-primary-300 via-primary-400 to-primary-600",
-  Water: "from-primary-400 via-primary-500 to-accent-400",
+  Water: "from-primary-400 via-primary-500 to-accent-500",
 };
 
 /* ---------- Helpers ---------- */
@@ -108,12 +109,16 @@ const fetchList = async (url, headers) => {
 /* ---------- Components ---------- */
 const STAT_TONES = {
   primary: {
-    tile: "bg-primary-600 text-white group-hover:bg-primary-700 group-hover:shadow-lg group-hover:shadow-primary-600/40",
+    tileClass:
+      "bg-primary-600 text-white group-hover:bg-primary-700 group-hover:shadow-lg group-hover:shadow-primary-600/40",
+    tileStyle: undefined,
     bar: "from-primary-400 to-primary-600",
   },
   accent: {
-    tile: "bg-accent-400 text-white group-hover:bg-accent-500 group-hover:shadow-lg group-hover:shadow-accent-400/40",
-    bar: "from-accent-300 to-accent-500",
+    tileClass:
+      "text-white group-hover:shadow-lg group-hover:shadow-accent-500/40 group-hover:brightness-95",
+    tileStyle: ACCENT_BG,
+    bar: "from-accent-400 to-accent-600",
   },
 };
 
@@ -126,7 +131,8 @@ function StatCard({ icon, label, value, note, loading, tone = "primary" }) {
       />
       <div className="flex items-center gap-3">
         <span
-          className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 ${t.tile}`}
+          style={t.tileStyle}
+          className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 ${t.tileClass}`}
         >
           <Icon name={icon} className="h-5 w-5" />
         </span>
@@ -144,7 +150,7 @@ function SectionHeader({ eyebrow, title, action }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-500">
+        <p className="text-xs font-semibold uppercase tracking-wider text-accent-600">
           {eyebrow}
         </p>
         <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{title}</h2>
@@ -159,7 +165,8 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
   const progress = getProgress(need);
   const image = need.image || need.imageUrl;
   const categoryIcon = CATEGORY_ICON[need.category] || "heart";
-  const gradient = CATEGORY_STYLE[need.category] || "from-primary-400 via-primary-500 to-primary-700";
+  const gradient =
+    CATEGORY_STYLE[need.category] || "from-primary-400 via-primary-500 to-primary-700";
 
   return (
     <article
@@ -181,7 +188,7 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
 
         <span
           className={`absolute left-3 top-3 rounded-md px-2.5 py-1 text-xs font-bold shadow-md ${
-            urgent ? "bg-accent-400 text-white" : "bg-white text-primary-800"
+            urgent ? "bg-accent-600 text-white" : "bg-white text-primary-800"
           }`}
         >
           {urgent ? "Urgent" : "Active"}
@@ -189,7 +196,7 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-accent-500">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-accent-600">
           <Icon name="mapPin" className="h-3.5 w-3.5" />
           <span>
             {need.category}
@@ -216,7 +223,7 @@ function NeedCard({ need, sending, offered, onHelp, index }) {
               <span className="text-slate-500">
                 {progress.done} of {progress.total} covered
               </span>
-              <span className="font-bold text-accent-500">{progress.pct}%</span>
+              <span className="font-bold text-accent-600">{progress.pct}%</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-primary-50">
               <div
@@ -386,7 +393,7 @@ function DonorDashboard() {
 
           {/* Header banner */}
           <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-800 via-primary-700 to-primary-600 p-7 text-white shadow-xl shadow-primary-900/20 sm:p-10">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent-400/30 blur-3xl" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent-500/30 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-20 right-1/3 h-48 w-48 rounded-full bg-primary-300/20 blur-3xl" />
 
             <div className="relative flex flex-wrap items-end justify-between gap-6">
@@ -402,7 +409,8 @@ function DonorDashboard() {
 
               <button
                 onClick={() => needsRef.current?.scrollIntoView({ behavior: "smooth" })}
-                className="portal-btn rounded-lg bg-accent-400 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-accent-900/30 hover:-translate-y-0.5 hover:bg-accent-500 hover:shadow-xl"
+                style={ACCENT_BG}
+                className="portal-btn rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-accent-900/30 hover:-translate-y-0.5 hover:brightness-95 hover:shadow-xl"
               >
                 Explore needs
               </button>
@@ -439,7 +447,7 @@ function DonorDashboard() {
                   </button>
                   <Link
                     to="/donor/needs"
-                    className="group ml-3 flex items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-accent-500"
+                    className="group ml-3 flex items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-accent-600"
                   >
                     View all
                     <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -496,7 +504,7 @@ function DonorDashboard() {
                     key={r._id}
                     className="group relative flex items-start justify-between gap-3 overflow-hidden rounded-xl border border-slate-100 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-200 hover:bg-accent-50/40 hover:shadow-md"
                   >
-                    <span className="absolute inset-y-0 left-0 w-1 bg-accent-400 scale-y-50 opacity-0 transition-all duration-300 group-hover:scale-y-100 group-hover:opacity-100" />
+                    <span className="absolute inset-y-0 left-0 w-1 bg-accent-500 scale-y-50 opacity-0 transition-all duration-300 group-hover:scale-y-100 group-hover:opacity-100" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">
                         {r.need?.title || "Offer sent"}
@@ -510,7 +518,7 @@ function DonorDashboard() {
                       className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${
                         r.status === "Accepted"
                           ? "bg-primary-600 text-white"
-                          : "bg-accent-100 text-accent-600"
+                          : "bg-accent-100 text-accent-700"
                       }`}
                     >
                       {r.status || "Pending"}
@@ -536,7 +544,7 @@ function DonorDashboard() {
                 action={
                   <Link
                     to="/donor/notifications"
-                    className="group flex items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-accent-500"
+                    className="group flex items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-accent-600"
                   >
                     All notifications
                     <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -558,8 +566,9 @@ function DonorDashboard() {
                   >
                     <div className="flex min-w-0 items-start gap-3">
                       <span
+                        style={n.read ? undefined : ACCENT_BG}
                         className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 hover:scale-110 ${
-                          n.read ? "bg-slate-100 text-slate-400" : "bg-accent-400 text-white"
+                          n.read ? "bg-slate-100 text-slate-400" : "text-white"
                         }`}
                       >
                         <Icon name="bell" className="h-4 w-4" />
@@ -595,19 +604,19 @@ function DonorDashboard() {
           </section>
 
           {/* Footer band */}
-          <section className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-accent-400 via-accent-300 to-accent-300 px-7 py-6 text-white shadow-lg shadow-accent-900/20 transition-shadow duration-300 hover:shadow-xl">
+          <section className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-accent-600 via-accent-500 to-accent-400 px-7 py-6 text-white shadow-lg shadow-accent-900/20 transition-shadow duration-300 hover:shadow-xl">
             <div className="flex items-center gap-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/25 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110">
                 <Icon name="heart" className="h-5 w-5" />
               </span>
               <div>
                 <p className="font-bold">Small acts, big impact.</p>
-                <p className="text-sm text-white/90">Your kindness can change someone's life.</p>
+                <p className="text-sm text-accent-50">Your kindness can change someone's life.</p>
               </div>
             </div>
             <Link
               to="/donor/needs"
-              className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-accent-500 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-50 hover:shadow-lg"
+              className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-accent-700 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-50 hover:shadow-lg"
             >
               Browse all needs
             </Link>
@@ -619,7 +628,7 @@ function DonorDashboard() {
       {toast && (
         <div
           className={`portal-item fixed bottom-6 right-6 z-[70] flex max-w-sm items-center gap-3 rounded-xl px-5 py-4 text-sm font-medium text-white shadow-2xl ${
-            toast.type === "success" ? "bg-primary-600" : "bg-accent-400"
+            toast.type === "success" ? "bg-primary-600" : "bg-accent-600"
           }`}
         >
           <Icon name={toast.type === "success" ? "check" : "alert"} className="h-5 w-5 shrink-0" />
