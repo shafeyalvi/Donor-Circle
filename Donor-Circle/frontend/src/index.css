@@ -32,3 +32,14 @@
   --color-accent-700: #874026;
   --color-accent-800: #64301d;
   --color-accent-900: #452013;}
+
+/* ===== Donor side typography ===== */
+.donor-font {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.donor-display {
+  font-family: "Sora", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
