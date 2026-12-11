@@ -28,7 +28,14 @@ exports.createNeed = async (req, res) => {
 // Get all active needs (for Donors to browse)
 exports.getAllNeeds = async (req, res) => {
   try {
-    const needs = await Need.find({ status: "Active" })
+    const needs = await Need.find({
+      $or: [
+        { status: /^active$/i },
+        { status: { $exists: false } },
+        { status: null },
+        { status: "" }
+      ]
+    })
       .populate("ngo", "ngoName name")
       .sort({ createdAt: -1 });
 
@@ -82,6 +89,7 @@ exports.deleteNeed = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
 // Get all needs (Admin only - all statuses)
 exports.getAllNeedsAdmin = async (req, res) => {
   try {
