@@ -1,531 +1,460 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import donorImage from "../assets/donor.png";
+import { API_URL } from "../config";
+import { ACCENT_BG, Icon, NeedCard, fetchList } from "../components/donor/DonorUI";
 
-const Home = () => {
-  const categories = [
-    {
-      code: "01",
-      title: "Blood",
-      description: "Help connect people with urgent blood requirements.",
-    },
-    {
-      code: "02",
-      title: "Food",
-      description: "Support families and communities facing food shortages.",
-    },
-    {
-      code: "03",
-      title: "Education",
-      description: "Help students get access to education and learning resources.",
-    },
-    {
-      code: "04",
-      title: "Financial",
-      description: "Support verified financial needs shared by NGOs.",
-    },
-    {
-      code: "05",
-      title: "Clothes",
-      description: "Donate useful clothes to people who need them.",
-    },
-    {
-      code: "06",
-      title: "Essential Items",
-      description: "Provide everyday essentials and useful things.",
-    },
-  ];
+const CAUSES = [
+  {
+    title: "Blood Donation",
+    icon: "heart",
+    desc: "Support urgent blood requirements for patients in need.",
+    gradient: "from-accent-400 via-accent-500 to-accent-600",
+  },
+  {
+    title: "Food & Rations",
+    icon: "utensils",
+    desc: "Help provide meals and monthly rations to families.",
+    gradient: "from-primary-400 via-primary-500 to-primary-600",
+  },
+  {
+    title: "Education",
+    icon: "book",
+    desc: "Support students with school supplies and resources.",
+    gradient: "from-primary-500 via-primary-600 to-primary-800",
+  },
+  {
+    title: "Financial Aid",
+    icon: "clipboard",
+    desc: "Respond to verified financial needs shared by NGOs.",
+    gradient: "from-accent-300 via-accent-400 to-accent-500",
+  },
+  {
+    title: "Clothes & Shelter",
+    icon: "shirt",
+    desc: "Donate clothes and support shelter needs.",
+    gradient: "from-primary-300 via-primary-400 to-primary-600",
+  },
+  {
+    title: "Medical Support",
+    icon: "pulse",
+    desc: "Help provide medicines and essential medical care.",
+    gradient: "from-primary-400 via-primary-500 to-accent-500",
+  },
+];
 
-  const steps = [
-    {
-      number: "01",
-      title: "Create Your Profile",
-      description:
-        "Register as a donor and tell us how you would like to support verified causes.",
-    },
-    {
-      number: "02",
-      title: "Discover Needs",
-      description:
-        "Explore verified NGO needs based on category, location and urgency.",
-    },
-    {
-      number: "03",
-      title: "Connect & Support",
-      description:
-        "Choose a cause and connect with the NGO to provide meaningful support.",
-    },
-  ];
+const STEPS = [
+  {
+    number: "01",
+    icon: "user",
+    title: "Create your profile",
+    desc: "Register as a donor and tell us how you would like to support verified causes.",
+  },
+  {
+    number: "02",
+    icon: "search",
+    title: "Discover needs",
+    desc: "Explore verified NGO needs by category, location and urgency.",
+  },
+  {
+    number: "03",
+    icon: "handshake",
+    title: "Connect and support",
+    desc: "Choose a cause and connect with the NGO to provide meaningful support.",
+  },
+];
+
+const TRUST_POINTS = [
+  { label: "NGO verification process", value: "Required" },
+  { label: "Organised community needs", value: "Structured" },
+  { label: "Direct donor and NGO connection", value: "Enabled" },
+];
+
+const STATS = [
+  { icon: "shield", value: "120+", label: "Verified NGOs" },
+  { icon: "users", value: "8K+", label: "Active donors" },
+  { icon: "handshake", value: "Direct", label: "Help and support" },
+  { icon: "clipboard", value: "6", label: "Causes to support" },
+];
+
+// Shown only when the public needs list is empty or cannot be loaded
+const SAMPLE_NEEDS = [
+  {
+    _id: "sample-1",
+    title: "Monthly ration packs for 120 families",
+    category: "Food & Ration",
+    description: "Each pack covers flour, rice, oil, lentils and tea for a family of five for one month.",
+    ngo: { ngoName: "Ehsaas Welfare Trust" },
+    location: "Karachi",
+    quantity: 120,
+    fulfilled: 78,
+    urgent: true,
+  },
+  {
+    _id: "sample-2",
+    title: "School kits for 300 primary students",
+    category: "Education",
+    description: "Bags, notebooks, stationery and uniforms for students in two community schools.",
+    ngo: { ngoName: "Roshni Education Foundation" },
+    location: "Lahore",
+    quantity: 300,
+    fulfilled: 145,
+    urgent: false,
+  },
+  {
+    _id: "sample-3",
+    title: "Insulin supply for 60 diabetic patients",
+    category: "Medical",
+    description: "Three-month insulin and glucose strip supply for low-income patients.",
+    ngo: { ngoName: "Shifa Health Network" },
+    location: "Islamabad",
+    quantity: 60,
+    fulfilled: 52,
+    urgent: false,
+  },
+];
+
+function Home() {
+  const navigate = useNavigate();
+  const [needs, setNeeds] = useState([]);
+  const [loadingNeeds, setLoadingNeeds] = useState(true);
+
+  useEffect(() => {
+    const load = async () => {
+      const data = await fetchList(`${API_URL}/api/needs`, {});
+      setNeeds(data);
+      setLoadingNeeds(false);
+    };
+
+    load();
+  }, []);
+
+  const usingSamples = !loadingNeeds && needs.length === 0;
+  const liveNeeds = (usingSamples ? SAMPLE_NEEDS : needs).slice(0, 3);
+  const goRegister = () => navigate("/register");
 
   return (
-    <main className="min-h-screen overflow-hidden bg-slate-50 text-slate-800">
-
+    <main className="donor-font min-h-screen overflow-hidden bg-slate-50 text-slate-800">
       {/* ================= HERO ================= */}
-<section
-  id="home"
-  className="relative overflow-hidden bg-white-100"
->
-  <div className="relative mx-auto max-w-7xl px-6 pt-28 lg:px-8 lg:pt-32">
+      <section id="home" className="relative overflow-hidden bg-white">
+        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary-100/70 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-accent-100/60 blur-3xl" />
 
-    <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent-500">
-      Donate / Volunteer / Create Change
-    </p>
+        <div className="relative mx-auto max-w-7xl px-6 pb-16 pt-32 lg:px-8 lg:pt-36">
+          <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+            {/* Left */}
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-700">
+                <span className="h-2 w-2 rounded-full bg-accent-500" />
+                Donate / Volunteer / Create change
+              </span>
 
-    <div className="mt-6 grid items-center gap-14 pb-16 lg:grid-cols-[1.1fr_0.9fr]">
+              <h1 className="donor-display mt-6 text-5xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl">
+                Together, we can
+                <br />
+                <span className="text-accent-500">make a difference.</span>
+              </h1>
 
-      {/* LEFT */}
-      <div className="max-w-2xl">
-        <h1 className="text-5xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl">
-          Together, we can
-          <br />
-          <span className="text-accent-500">
-            make a difference.
-          </span>
-        </h1>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+                Donor Circle connects generous donors with verified NGOs, making it easier to discover
+                real needs and turn kindness into <span className="font-semibold text-accent-600">meaningful action.</span>
+              </p>
 
-        <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-          Donor Circle connects generous donors with verified NGOs, making it
-          easier to discover real needs and turn kindness into{" "}
-          <span className="text-accent-500">
-            meaningful action.
-          </span>
-        </p>
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+                <Link
+                  to="/register"
+                  style={ACCENT_BG}
+                  className="group inline-flex items-center justify-center gap-2 rounded-lg px-7 py-4 font-semibold text-white shadow-lg shadow-accent-900/20 transition-all duration-300 hover:-translate-y-0.5 hover:brightness-95 hover:shadow-xl"
+                >
+                  Start helping
+                  <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
 
-        <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-          <Link
-            to="/register"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-500 px-7 py-4 font-semibold text-white transition hover:bg-accent-300"
-          >
-            Start Helping →
-          </Link>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center justify-center rounded-lg border-2 border-primary-700 px-7 py-4 font-semibold text-primary-700 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-700 hover:text-white hover:shadow-lg"
+                >
+                  Explore Donor Circle
+                </Link>
+              </div>
+            </div>
 
-          <Link
-            to="/login"
-            className="inline-flex items-center justify-center rounded-lg border-2 border-primary-700 px-7 py-4 font-semibold text-primary-700 transition hover:bg-primary-700 hover:text-white"
-          >
-            Explore Donor Circle
-          </Link>
+            {/* Right */}
+            <div className="relative flex items-center justify-center">
+              <div className="relative w-full max-w-lg rounded-3xl bg-gradient-to-br from-primary-50 to-accent-50 p-6 shadow-xl shadow-primary-900/10">
+                <img src={donorImage} alt="Donor Circle" className="h-auto w-full object-contain" />
+              </div>
+
+              <div className="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white">
+                  <Icon name="shield" className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="donor-display text-lg font-bold text-slate-900">120+</p>
+                  <p className="text-xs text-slate-500">Verified NGOs</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="mt-16 grid grid-cols-2 gap-4 border-t border-slate-200 pt-10 lg:grid-cols-4">
+            {STATS.map((s) => (
+              <div
+                key={s.label}
+                className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-lg"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-700 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white">
+                    <Icon name={s.icon} className="h-5 w-5" />
+                  </span>
+                  <p className="donor-display text-2xl font-bold text-slate-900">{s.value}</p>
+                </div>
+                <p className="mt-2 text-sm text-slate-500">{s.label}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-
-      {/* RIGHT — DONOR IMAGE */}
-      <div className="flex items-center justify-center">
-        <div className="w-full max-w-lg overflow-hidden rounded-3xl">
-          <img
-            src={donorImage}
-            alt="Donor Circle"
-            className="h-auto w-full object-contain"
-          />
-        </div>
-      </div>
-
-    </div>
-
-    {/* BOTTOM STATS BAR */}
-    <div className="grid grid-cols-2 gap-4 border-t border-slate-200 py-8 sm:grid-cols-3 lg:grid-cols-6">
-
-      <div className="rounded-xl border border-slate-200 bg-primary-100 p-4 ">
-        <p className="text-xl font-bold text-primary-700">120+</p>
-        <p className="mt-1 text-sm text-slate-500">Verified NGOs</p>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-primary-100 p-4 ">
-        <p className="text-xl font-bold text-primary-700">8K+</p>
-        <p className="mt-1 text-sm text-slate-500">Active Donors</p>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-primary-100 p-4">
-        <p className="text-xl font-bold text-primary-700">Direct</p>
-        <p className="mt-1 text-sm text-slate-500">Help &amp; Support</p>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-primary-100 p-4">
-        <p className="text-xl font-bold text-primary-700">01</p>
-        <p className="mt-1 text-sm text-slate-500">Donate</p>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-primary-100 p-4">
-        <p className="text-xl font-bold text-primary-700">02</p>
-        <p className="mt-1 text-sm text-slate-500">Support</p>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-primary-100 p-4">
-        <p className="text-xl font-bold text-primary-700">03</p>
-        <p className="mt-1 text-sm text-slate-500">Create Change</p>
-      </div>
-
-    </div>
-  </div>
-</section>
+      </section>
 
       {/* ================= WHY DONOR CIRCLE ================= */}
-      <section className="bg-slate-50 px-6 py-24 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary-600">
-                Why Donor Circle?
-              </p>
-
-              <h2 className="mt-3 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
-                One place for people who want to{" "}
-                <span className="text-primary-600">help.</span>
-              </h2>
-            </div>
-
-            <div>
-              <p className="text-lg leading-8 text-slate-600">
-                Donor Circle creates a bridge between donors and verified
-                NGOs. Instead of searching in different places, donors can
-                discover needs, understand how they can help, and connect
-                with organizations working on real community causes.
-              </p>
-            </div>
-
+      <section id="about" className="scroll-mt-28 bg-slate-50 px-6 py-24 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Why Donor Circle?</p>
+            <h2 className="donor-display mt-3 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
+              One place for people who want to <span className="text-primary-600">help.</span>
+            </h2>
           </div>
+
+          <p className="text-lg leading-8 text-slate-600">
+            Donor Circle creates a bridge between donors and verified NGOs. Instead of searching in
+            different places, donors can discover needs, understand how they can help, and connect
+            with organisations working on real community causes.
+          </p>
         </div>
       </section>
 
       {/* ================= CAUSES ================= */}
       <section className="bg-white px-6 py-24 lg:px-8">
         <div className="mx-auto max-w-7xl">
-
           <div className="mx-auto max-w-2xl text-center">
-
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary-600">
-              Causes
-            </p>
-
-            <h2 className="mt-3 text-4xl font-bold text-slate-900">
-              Support What Matters
-            </h2>
-
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Causes</p>
+            <h2 className="donor-display mt-3 text-4xl font-bold text-slate-900">Support what matters</h2>
             <p className="mt-4 text-lg leading-7 text-slate-600">
-              Giving is not limited to one type of support. Discover different
-              categories where your contribution can make an impact.
+              Giving is not limited to one type of support. Discover the categories where your contribution
+              can make an impact.
             </p>
-
           </div>
 
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-
-            {[
-              {
-                title: "Blood Donation",
-                desc: "Support urgent blood requirements for patients in need.",
-                image:
-                  "https://images.unsplash.com/photo-1615461066841-6116e61058f4?w=400&h=300&fit=crop",
-              },
-              {
-                title: "Food & Rations",
-                desc: "Help provide meals and monthly rations to families.",
-                image:
-                  "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=400&h=300&fit=crop",
-              },
-              {
-                title: "Education",
-                desc: "Support students with school supplies and resources.",
-                image:
-                  "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=400&h=300&fit=crop",
-              },
-              {
-                title: "Financial Aid",
-                desc: "Respond to verified financial needs shared by NGOs.",
-                image:
-                  "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=400&h=300&fit=crop",
-              },
-              {
-                title: "Clothes & Shelter",
-                desc: "Donate clothes and support shelter needs.",
-                image:
-                  "https://images.unsplash.com/photo-1445205170230-053b83016050?w=400&h=300&fit=crop",
-              },
-              {
-                title: "Medical Support",
-                desc: "Help provide medicines and essential medical care.",
-                image:
-                  "https://images.unsplash.com/photo-1584515933487-779824d29309?w=400&h=300&fit=crop",
-              },
-            ].map((item, index) => (
-              <div
-                key={item.title}
-                className={`flex overflow-hidden rounded-2xl shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg ${
-                  index % 2 === 0
-                    ? "bg-primary-50"
-                    : "bg-accent-50"
-                }`}
+            {CAUSES.map((cause, index) => (
+              <article
+                key={cause.title}
+                style={{ animationDelay: `${index * 60}ms` }}
+                className="portal-item group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-200 hover:shadow-2xl hover:shadow-primary-900/10"
               >
-
-                <div className="flex w-1/2 flex-col justify-between p-6">
-
-                  <div>
-                    <p
-                      className={`text-sm font-semibold ${
-                        index % 2 === 0
-                          ? "text-primary-700"
-                          : "text-accent-700"
-                      }`}
-                    >
-                      {item.title}
-                    </p>
-
-                    <p className="mt-3 text-sm leading-6 text-slate-600">
-                      {item.desc}
-                    </p>
-                  </div>
-
-                  <button
-                    className={`mt-5 self-start rounded-lg px-4 py-2 text-xs font-semibold text-white transition ${
-                      index % 2 === 0
-                        ? "bg-primary-600 hover:bg-primary-700"
-                        : "bg-accent-500 hover:bg-accent-600"
-                    }`}
-                  >
-                    Read more
-                  </button>
-
-                </div>
-
-                <div className="w-1/2">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="h-full w-full object-cover"
+                <div className={`relative flex h-36 items-center justify-center overflow-hidden bg-gradient-to-br ${cause.gradient}`}>
+                  <Icon
+                    name={cause.icon}
+                    className="h-16 w-16 text-white/90 drop-shadow-md transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"
                   />
                 </div>
 
-              </div>
-            ))}
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="donor-display text-lg font-bold text-slate-900 transition-colors duration-300 group-hover:text-primary-700">
+                    {cause.title}
+                  </h3>
+                  <p className="mt-2 flex-1 text-sm leading-6 text-slate-500">{cause.desc}</p>
 
+                  <Link
+                    to="/register"
+                    className="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary-700 transition-all duration-300 hover:gap-2.5 hover:text-accent-600"
+                  >
+                    Get involved
+                    <Icon name="arrowRight" className="h-4 w-4" />
+                  </Link>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ================= HOW IT WORKS ================= */}
-      <section
-        id="how-it-works"
-        className="bg-slate-100 px-6 py-24 lg:px-8"
-      >
+      {/* ================= LIVE NEEDS ================= */}
+      <section className="bg-slate-50 px-6 py-24 lg:px-8">
         <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Live requests</p>
+              <h2 className="donor-display mt-3 text-4xl font-bold text-slate-900">Needs right now</h2>
+              {usingSamples && (
+                <p className="mt-2 text-sm text-slate-500">Examples of the requests verified NGOs post on Donor Circle.</p>
+              )}
+            </div>
 
+            <Link
+              to="/login"
+              className="group flex items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-accent-600"
+            >
+              See all needs
+              <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          {loadingNeeds ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-96 animate-pulse rounded-2xl bg-primary-100" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {liveNeeds.map((need, index) => (
+                <NeedCard key={need._id} need={need} index={index} onHelp={goRegister} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ================= HOW IT WORKS ================= */}
+      <section id="how-it-works" className="scroll-mt-28 bg-white px-6 py-24 lg:px-8">
+        <div className="mx-auto max-w-7xl">
           <div className="text-center">
-
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary-600">
-              Simple Process
-            </p>
-
-            <h2 className="mt-3 text-4xl font-bold text-slate-900">
-              How Donor Circle Works
-            </h2>
-
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Simple process</p>
+            <h2 className="donor-display mt-3 text-4xl font-bold text-slate-900">How Donor Circle works</h2>
           </div>
 
           <div className="relative mt-16 grid gap-8 lg:grid-cols-3">
+            <div className="absolute left-[16%] right-[16%] top-10 hidden h-0.5 bg-gradient-to-r from-primary-200 via-accent-200 to-primary-200 lg:block" />
 
-            <div className="absolute left-[10%] right-[10%] top-7 hidden h-px bg-slate-300 lg:block" />
-
-            {steps.map((step) => (
+            {STEPS.map((step, index) => (
               <div
                 key={step.number}
-                className="relative rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md"
+                style={{ animationDelay: `${index * 90}ms` }}
+                className="portal-item group relative rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-200 hover:shadow-xl"
               >
-
-                <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border-4 border-slate-100 bg-primary-600 text-lg font-bold text-white">
-                  {step.number}
+                <div className="relative flex items-center gap-4">
+                  <span className="donor-display flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-600 text-lg font-bold text-white shadow-md shadow-primary-600/30 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-accent-500">
+                    {step.number}
+                  </span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-700 transition-colors duration-300 group-hover:bg-accent-50 group-hover:text-accent-600">
+                    <Icon name={step.icon} className="h-5 w-5" />
+                  </span>
                 </div>
 
-                <h3 className="mt-6 text-xl font-bold text-slate-900">
-                  {step.title}
-                </h3>
-
-                <p className="mt-3 leading-7 text-slate-600">
-                  {step.description}
-                </p>
-
+                <h3 className="donor-display mt-6 text-xl font-bold text-slate-900">{step.title}</h3>
+                <p className="mt-3 leading-7 text-slate-600">{step.desc}</p>
               </div>
             ))}
-
           </div>
         </div>
       </section>
 
       {/* ================= TRUST ================= */}
-      <section className="bg-primary-900 px-6 py-24 lg:px-8">
-        <div className="mx-auto max-w-7xl">
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700 px-6 py-24 lg:px-8">
+        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-accent-500/20 blur-3xl" />
 
-          <div className="grid items-center gap-14 lg:grid-cols-2">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-300">Built on trust</p>
+            <h2 className="donor-display mt-4 text-4xl font-bold leading-tight text-white sm:text-5xl">
+              Verified NGOs.
+              <br />
+              Meaningful support.
+            </h2>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-primary-100">
+              Donor Circle is designed around verified organisations, so donors can discover needs shared by
+              registered NGOs and connect with them directly.
+            </p>
 
-            <div>
-
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent-300">
-                Built on Trust
-              </p>
-
-              <h2 className="mt-4 text-4xl font-bold leading-tight text-white sm:text-5xl">
-                Verified NGOs.
-                <br />
-                Meaningful support.
-              </h2>
-
-              <p className="mt-6 max-w-xl text-lg leading-8 text-primary-100">
-                Donor Circle is designed around verified organizations so that
-                donors can discover needs shared by registered NGOs and
-                connect with them directly.
-              </p>
-
-              <div className="mt-8 space-y-4 border-t border-white/10 pt-6">
-
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="text-primary-100">
-                    NGO verification process
+            <div className="mt-8 divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/5">
+              {TRUST_POINTS.map((point) => (
+                <div key={point.label} className="flex items-center justify-between gap-4 px-5 py-4">
+                  <span className="flex items-center gap-3 text-primary-100">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-500/20 text-accent-300">
+                      <Icon name="check" className="h-3.5 w-3.5" />
+                    </span>
+                    {point.label}
                   </span>
-                  <span className="text-sm font-semibold text-accent-300">
-                    Required
-                  </span>
+                  <span className="text-sm font-bold text-accent-300">{point.value}</span>
                 </div>
-
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="text-primary-100">
-                    Organized community needs
-                  </span>
-                  <span className="text-sm font-semibold text-accent-300">
-                    Structured
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between pb-4">
-                  <span className="text-primary-100">
-                    Direct donor–NGO connection
-                  </span>
-                  <span className="text-sm font-semibold text-accent-300">
-                    Enabled
-                  </span>
-                </div>
-
-              </div>
+              ))}
             </div>
+          </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-
-              <div className="rounded-xl bg-white p-6 shadow-xl">
-
-                <div className="flex items-center justify-between border-b border-slate-100 pb-5">
-
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      Organization
-                    </p>
-
-                    <h3 className="mt-1 text-xl font-bold text-slate-900">
-                      Verified NGO Profile
-                    </h3>
-                  </div>
-
-                  <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-600">
-                    Verified
-                  </span>
-
+          <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
+            <div className="rounded-2xl bg-white p-6 shadow-2xl">
+              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Organisation</p>
+                  <h3 className="donor-display mt-1 text-xl font-bold text-slate-900">Verified NGO profile</h3>
                 </div>
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-primary-600 px-2.5 py-1 text-xs font-bold text-white">
+                  <Icon name="check" className="h-3.5 w-3.5" />
+                  Verified
+                </span>
+              </div>
 
-                <div className="mt-5 rounded-xl bg-slate-50 p-5">
-                  <h4 className="font-bold text-slate-900">
-                    Community Care Organization
-                  </h4>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Verified Organization
+              <div className="mt-5 flex items-center gap-4 rounded-xl bg-slate-50 p-5">
+                <span className="donor-display flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-xl font-bold text-white shadow-md">
+                  C
+                </span>
+                <div>
+                  <h4 className="donor-display font-bold text-slate-900">Community Care Organisation</h4>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-500">
+                    <Icon name="shield" className="h-3.5 w-3.5" />
+                    Verified by Donor Circle
                   </p>
                 </div>
+              </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-4">
-
-                  <div className="rounded-xl bg-slate-50 p-4">
-                    <p className="text-xs text-slate-400">Area</p>
-                    <p className="mt-1 font-semibold text-slate-800">
-                      Community Support
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl bg-slate-50 p-4">
-                    <p className="text-xs text-slate-400">Status</p>
-                    <p className="mt-1 font-semibold text-green-600">
-                      Verified
-                    </p>
-                  </div>
-
+              <div className="mt-4 grid grid-cols-2 gap-4">
+                <div className="rounded-xl bg-slate-50 p-4">
+                  <p className="text-xs text-slate-400">Area</p>
+                  <p className="mt-1 font-semibold text-slate-800">Community support</p>
+                </div>
+                <div className="rounded-xl bg-slate-50 p-4">
+                  <p className="text-xs text-slate-400">Status</p>
+                  <p className="mt-1 font-semibold text-primary-700">Verified</p>
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </section>
 
       {/* ================= CTA ================= */}
       <section className="bg-white px-6 py-24 lg:px-8">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-br from-primary-700 via-primary-800 to-primary-900 px-7 py-16 text-center shadow-2xl sm:px-12">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-300">Your support matters</p>
+          <h2 className="donor-display mt-4 text-4xl font-bold text-white sm:text-5xl">Ready to make a difference?</h2>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-primary-100">
+            Join Donor Circle and become part of a community where people, organisations and meaningful causes
+            come together.
+          </p>
 
-          <div className="rounded-2xl bg-gradient-to-br from-primary-700 to-primary-900 px-7 py-16 text-center shadow-xl sm:px-12">
+          <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+            <Link
+              to="/register"
+              style={ACCENT_BG}
+              className="rounded-lg px-7 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:brightness-95 hover:shadow-xl"
+            >
+              Join as a donor
+            </Link>
 
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent-200">
-              Your Support Matters
-            </p>
-
-            <h2 className="mt-4 text-4xl font-bold text-white sm:text-5xl">
-              Ready to make a difference?
-            </h2>
-
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-primary-100">
-              Join Donor Circle and become part of a community where people,
-              organizations and meaningful causes come together.
-            </p>
-
-            <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-
-              <Link
-                to="/register"
-                className="rounded-lg bg-white px-7 py-4 font-semibold text-primary-700 transition hover:bg-slate-50"
-              >
-                Join as a Donor
-              </Link>
-
-              <Link
-                to="/register-ngo"
-                className="rounded-lg border border-white/30 px-7 py-4 font-semibold text-white transition hover:bg-white/10"
-              >
-                Register Your NGO
-              </Link>
-
-            </div>
-
+            <Link
+              to="/register-ngo"
+              className="rounded-lg border border-white/30 px-7 py-4 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10"
+            >
+              Register your NGO
+            </Link>
           </div>
         </div>
       </section>
-
-      {/* ================= FOOTER ================= */}
-      <footer className="border-t border-slate-200 bg-slate-50 px-6 py-8 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
-
-          <div>
-            <h3 className="text-xl font-bold text-primary-700">
-              Donor Circle
-            </h3>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Connecting people with causes that matter.
-            </p>
-          </div>
-
-          <p className="text-sm text-slate-500">
-            © {new Date().getFullYear()} Donor Circle. All rights reserved.
-          </p>
-
-        </div>
-      </footer>
-
     </main>
   );
-};
+}
 
 export default Home;
