@@ -1,19 +1,45 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 import { ACCENT_BG, Icon } from "./donor/DonorUI";
 
-const SECTION_IDS = ["home", "how-it-works", "about"];
+// Landing page sections, in the order they appear on the page
+const PAGE_SECTIONS = ["home", "about", "causes", "needs", "how-it-works"];
 
-const linkClass = (active) =>
-  `group relative px-3.5 py-2 text-sm font-semibold transition-colors duration-200 ${
+// Navbar links, each one scrolls to a section on the landing page
+const NAV_LINKS = [
+  { id: "home", label: "Home" },
+  { id: "about", label: "About Us" },
+  { id: "causes", label: "Causes" },
+  { id: "needs", label: "Live Needs" },
+  { id: "how-it-works", label: "How It Works" },
+];
+
+// How far from the top of the viewport a section counts as "being read"
+const ACTIVE_OFFSET = 140;
+
+const scrollToSection = (id) => {
+  if (id === "home") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+const desktopLinkClass = (active) =>
+  `group relative px-3 py-2 text-sm font-semibold transition-colors duration-200 ${
     active ? "text-primary-700" : "text-slate-600 hover:text-primary-700"
+  }`;
+
+const mobileLinkClass = (active) =>
+  `block rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
+    active ? "bg-primary-50 text-primary-700" : "text-slate-600 hover:bg-slate-50 hover:text-primary-700"
   }`;
 
 const UnderLine = ({ active }) => (
   <span
-    className={`absolute inset-x-3.5 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent-500 transition-transform duration-300 ${
+    className={`absolute inset-x-3 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent-500 transition-transform duration-300 ${
       active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
     }`}
   />
@@ -40,18 +66,15 @@ function Navbar() {
         : "/pending-approval"
       : "/login";
 
-  const needsPath = user?.role === "donor" ? "/donor/needs" : "/login";
-  const ngosPath = user?.role === "donor" ? "/donor/ngos" : "/login";
-
-  // Highlight the section the visitor is reading (home page only)
+  // Highlight the section the visitor is reading (landing page only)
   useEffect(() => {
     if (!isHome) return;
 
     const onScroll = () => {
       let current = "home";
-      SECTION_IDS.forEach((id) => {
+      PAGE_SECTIONS.forEach((id) => {
         const el = document.getElementById(id);
-        if (el && window.scrollY >= el.offsetTop - 140) current = id;
+        if (el && el.getBoundingClientRect().top <= ACTIVE_OFFSET) current = id;
       });
       setActiveSection(current);
     };
@@ -69,53 +92,42 @@ function Navbar() {
 
   const sectionHref = (id) => (isHome ? `#${id}` : `/#${id}`);
 
-  const sectionLinks = [
-    { key: "how-it-works", label: "How it works", href: sectionHref("how-it-works") },
-    { key: "about", label: "About us", href: sectionHref("about") },
-  ];
+  const handleSectionClick = (id) => (e) => {
+    e.preventDefault();
+    setMenuOpen(false);
+
+    if (isHome) {
+      scrollToSection(id);
+      // Keep the URL hash in sync without losing router state
+      window.history.replaceState(window.history.state, "", id === "home" ? "/" : `#${id}`);
+      setActiveSection(id);
+    } else {
+      // Home page mounts and Home.jsx scrolls to the hash
+      navigate({ pathname: "/", hash: id === "home" ? "" : `#${id}` });
+    }
+  };
 
   return (
     <header className="donor-font fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
-        {/* Logo (unchanged) */}
-        <Link to="/" className="portal-logo flex shrink-0 items-center">
+        {/* Logo */}
+        <Link to="/" onClick={handleSectionClick("home")} className="portal-logo flex shrink-0 items-center">
           <img src={logo} alt="Donor Circle" className="h-12 w-auto" />
         </Link>
 
-        {/* Desktop links */}
-        <nav className="hidden items-center gap-1 lg:flex">
-          <NavLink to="/" end className="group relative">
-            {({ isActive }) => (
-              <>
-                <span className={linkClass(isActive && activeSection === "home")}>Home</span>
-                <UnderLine active={isActive && activeSection === "home"} />
-              </>
-            )}
-          </NavLink>
-
-          <NavLink to={needsPath} className="group relative">
-            {({ isActive }) => (
-              <>
-                <span className={linkClass(isActive)}>Needs</span>
-                <UnderLine active={isActive} />
-              </>
-            )}
-          </NavLink>
-
-          <NavLink to={ngosPath} className="group relative">
-            {({ isActive }) => (
-              <>
-                <span className={linkClass(isActive)}>NGOs</span>
-                <UnderLine active={isActive} />
-              </>
-            )}
-          </NavLink>
-
-          {sectionLinks.map((link) => {
-            const active = isHome && activeSection === link.key;
+        {/* Desktop links (scroll to landing page sections) */}
+        <nav className="hidden items-center gap-1 xl:flex">
+          {NAV_LINKS.map((link) => {
+            const active = isHome && activeSection === link.id;
             return (
-              <a key={link.key} href={link.href} className="group relative">
-                <span className={linkClass(active)}>{link.label}</span>
+              <a
+                key={link.id}
+                href={sectionHref(link.id)}
+                onClick={handleSectionClick(link.id)}
+                aria-current={active ? "location" : undefined}
+                className="group relative"
+              >
+                <span className={desktopLinkClass(active)}>{link.label}</span>
                 <UnderLine active={active} />
               </a>
             );
@@ -167,7 +179,7 @@ function Navbar() {
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Toggle menu"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-primary-50 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-primary-50 xl:hidden"
           >
             <Icon name={menuOpen ? "x" : "menu"} className="h-5 w-5" />
           </button>
@@ -176,55 +188,21 @@ function Navbar() {
 
       {/* Mobile panel */}
       {menuOpen && (
-        <div className="border-t border-slate-200 bg-white lg:hidden">
+        <div className="border-t border-slate-200 bg-white xl:hidden">
           <div className="space-y-1 px-4 py-4">
-            <NavLink
-              to="/"
-              end
-              onClick={() => setMenuOpen(false)}
-              className={({ isActive }) =>
-                `block rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
-                  isActive ? "bg-primary-50 text-primary-700" : "text-slate-600 hover:bg-slate-50 hover:text-primary-700"
-                }`
-              }
-            >
-              Home
-            </NavLink>
-
-            <NavLink
-              to={needsPath}
-              onClick={() => setMenuOpen(false)}
-              className={({ isActive }) =>
-                `block rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
-                  isActive ? "bg-primary-50 text-primary-700" : "text-slate-600 hover:bg-slate-50 hover:text-primary-700"
-                }`
-              }
-            >
-              Needs
-            </NavLink>
-
-            <NavLink
-              to={ngosPath}
-              onClick={() => setMenuOpen(false)}
-              className={({ isActive }) =>
-                `block rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
-                  isActive ? "bg-primary-50 text-primary-700" : "text-slate-600 hover:bg-slate-50 hover:text-primary-700"
-                }`
-              }
-            >
-              NGOs
-            </NavLink>
-
-            {sectionLinks.map((link) => (
-              <a
-                key={link.key}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="block rounded-lg px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-primary-700"
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const active = isHome && activeSection === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={sectionHref(link.id)}
+                  onClick={handleSectionClick(link.id)}
+                  className={mobileLinkClass(active)}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
 
             <div className="my-2 border-t border-slate-100" />
 
