@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import donorImage from "../assets/donor.png";
 import { API_URL } from "../config";
 import { ACCENT_BG, Icon, NeedCard, fetchList } from "../components/donor/DonorUI";
@@ -40,6 +40,24 @@ const CAUSES = [
     icon: "pulse",
     desc: "Help provide medicines and essential medical care.",
     gradient: "from-primary-400 via-primary-500 to-accent-500",
+  },
+];
+
+const ABOUT_POINTS = [
+  {
+    icon: "shield",
+    title: "Verified organisations",
+    desc: "NGOs are reviewed by our admin team before they can post needs.",
+  },
+  {
+    icon: "search",
+    title: "Clear, organised needs",
+    desc: "Every request shows its category, location and how much is already covered.",
+  },
+  {
+    icon: "handshake",
+    title: "Direct connection",
+    desc: "Donors reach out to NGOs directly, without middlemen.",
   },
 ];
 
@@ -114,10 +132,46 @@ const SAMPLE_NEEDS = [
   },
 ];
 
+const SECTION_PAD = "scroll-mt-28 px-6 py-24 lg:px-8";
+
+function SectionHeader({ eyebrow, title, description, centered = true, dark = false }) {
+  return (
+    <div className={centered ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+      <p
+        className={`text-xs font-bold uppercase tracking-[0.2em] ${
+          dark ? "text-accent-300" : "text-accent-600"
+        }`}
+      >
+        {eyebrow}
+      </p>
+      <h2
+        className={`donor-display mt-3 text-4xl font-bold leading-tight sm:text-5xl ${
+          dark ? "text-white" : "text-slate-900"
+        }`}
+      >
+        {title}
+      </h2>
+      {description && (
+        <p className={`mt-4 text-lg leading-8 ${dark ? "text-primary-100" : "text-slate-600"}`}>
+          {description}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Home() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [needs, setNeeds] = useState([]);
   const [loadingNeeds, setLoadingNeeds] = useState(true);
+
+  // When arriving from another page with a section hash (e.g. /#causes), scroll to it
+  useEffect(() => {
+    if (!location.hash) return;
+    const el = document.getElementById(location.hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [location.hash]);
 
   useEffect(() => {
     const load = async () => {
@@ -134,9 +188,9 @@ function Home() {
   const goRegister = () => navigate("/register");
 
   return (
-    <main className="donor-font min-h-screen overflow-hidden bg-slate-50 text-slate-800">
+    <main className="donor-font min-h-screen overflow-hidden bg-white text-slate-800">
       {/* ================= HERO ================= */}
-      <section id="home" className="relative overflow-hidden bg-white">
+      <section id="home" className="scroll-mt-28 relative overflow-hidden bg-gradient-to-b from-primary-50/60 via-white to-white">
         <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary-100/70 blur-3xl" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-accent-100/60 blur-3xl" />
 
@@ -144,7 +198,7 @@ function Home() {
           <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
             {/* Left */}
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-700">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-700 shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-accent-500" />
                 Donate / Volunteer / Create change
               </span>
@@ -157,7 +211,8 @@ function Home() {
 
               <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
                 Donor Circle connects generous donors with verified NGOs, making it easier to discover
-                real needs and turn kindness into <span className="font-semibold text-accent-600">meaningful action.</span>
+                real needs and turn kindness into{" "}
+                <span className="font-semibold text-accent-600">meaningful action.</span>
               </p>
 
               <div className="mt-8 flex flex-col gap-4 sm:flex-row">
@@ -167,12 +222,15 @@ function Home() {
                   className="group inline-flex items-center justify-center gap-2 rounded-lg px-7 py-4 font-semibold text-white shadow-lg shadow-accent-900/20 transition-all duration-300 hover:-translate-y-0.5 hover:brightness-95 hover:shadow-xl"
                 >
                   Start helping
-                  <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <Icon
+                    name="arrowRight"
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                  />
                 </Link>
 
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center rounded-lg border-2 border-primary-700 px-7 py-4 font-semibold text-primary-700 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-700 hover:text-white hover:shadow-lg"
+                  className="inline-flex items-center justify-center rounded-lg border-2 border-primary-700 bg-white px-7 py-4 font-semibold text-primary-700 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-700 hover:text-white hover:shadow-lg"
                 >
                   Explore Donor Circle
                 </Link>
@@ -217,35 +275,53 @@ function Home() {
         </div>
       </section>
 
-      {/* ================= WHY DONOR CIRCLE ================= */}
-      <section id="about" className="scroll-mt-28 bg-slate-50 px-6 py-24 lg:px-8">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+      {/* ================= ABOUT ================= */}
+      <section id="about" className={`${SECTION_PAD} bg-slate-50`}>
+        <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Why Donor Circle?</p>
-            <h2 className="donor-display mt-3 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
-              One place for people who want to <span className="text-primary-600">help.</span>
-            </h2>
+            <SectionHeader
+              centered={false}
+              eyebrow="About Us"
+              title={
+                <>
+                  One place for people who want to <span className="text-primary-600">help.</span>
+                </>
+              }
+            />
+            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+              Donor Circle creates a bridge between donors and verified NGOs. Instead of searching in
+              different places, donors can discover needs, understand how they can help, and connect
+              with organisations working on real community causes.
+            </p>
           </div>
 
-          <p className="text-lg leading-8 text-slate-600">
-            Donor Circle creates a bridge between donors and verified NGOs. Instead of searching in
-            different places, donors can discover needs, understand how they can help, and connect
-            with organisations working on real community causes.
-          </p>
+          <div className="grid gap-4">
+            {ABOUT_POINTS.map((point) => (
+              <div
+                key={point.title}
+                className="group flex items-start gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-lg"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700 transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white">
+                  <Icon name={point.icon} className="h-6 w-6" />
+                </span>
+                <div>
+                  <h3 className="donor-display text-lg font-bold text-slate-900">{point.title}</h3>
+                  <p className="mt-1 leading-7 text-slate-600">{point.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ================= CAUSES ================= */}
-      <section className="bg-white px-6 py-24 lg:px-8">
+      <section id="causes" className={`${SECTION_PAD} bg-white`}>
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Causes</p>
-            <h2 className="donor-display mt-3 text-4xl font-bold text-slate-900">Support what matters</h2>
-            <p className="mt-4 text-lg leading-7 text-slate-600">
-              Giving is not limited to one type of support. Discover the categories where your contribution
-              can make an impact.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="Causes"
+            title="Support what matters"
+            description="Giving is not limited to one type of support. Discover the categories where your contribution can make an impact."
+          />
 
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {CAUSES.map((cause, index) => (
@@ -254,7 +330,9 @@ function Home() {
                 style={{ animationDelay: `${index * 60}ms` }}
                 className="portal-item group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-200 hover:shadow-2xl hover:shadow-primary-900/10"
               >
-                <div className={`relative flex h-36 items-center justify-center overflow-hidden bg-gradient-to-br ${cause.gradient}`}>
+                <div
+                  className={`relative flex h-36 items-center justify-center overflow-hidden bg-gradient-to-br ${cause.gradient}`}
+                >
                   <Icon
                     name={cause.icon}
                     className="h-16 w-16 text-white/90 drop-shadow-md transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"
@@ -282,14 +360,18 @@ function Home() {
       </section>
 
       {/* ================= LIVE NEEDS ================= */}
-      <section className="bg-slate-50 px-6 py-24 lg:px-8">
+      <section id="needs" className={`${SECTION_PAD} bg-slate-50`}>
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Live requests</p>
-              <h2 className="donor-display mt-3 text-4xl font-bold text-slate-900">Needs right now</h2>
+              <h2 className="donor-display mt-3 text-4xl font-bold text-slate-900 sm:text-5xl">
+                Needs right now
+              </h2>
               {usingSamples && (
-                <p className="mt-2 text-sm text-slate-500">Examples of the requests verified NGOs post on Donor Circle.</p>
+                <p className="mt-2 text-sm text-slate-500">
+                  Examples of the requests verified NGOs post on Donor Circle.
+                </p>
               )}
             </div>
 
@@ -298,14 +380,17 @@ function Home() {
               className="group flex items-center gap-1 text-sm font-semibold text-primary-700 transition-colors hover:text-accent-600"
             >
               See all needs
-              <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              <Icon
+                name="arrowRight"
+                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+              />
             </Link>
           </div>
 
           {loadingNeeds ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-96 animate-pulse rounded-2xl bg-primary-100" />
+                <div key={i} className="h-96 animate-pulse rounded-2xl border border-slate-200 bg-white" />
               ))}
             </div>
           ) : (
@@ -319,12 +404,9 @@ function Home() {
       </section>
 
       {/* ================= HOW IT WORKS ================= */}
-      <section id="how-it-works" className="scroll-mt-28 bg-white px-6 py-24 lg:px-8">
+      <section id="how-it-works" className={`${SECTION_PAD} bg-primary-50/60`}>
         <div className="mx-auto max-w-7xl">
-          <div className="text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Simple process</p>
-            <h2 className="donor-display mt-3 text-4xl font-bold text-slate-900">How Donor Circle works</h2>
-          </div>
+          <SectionHeader eyebrow="Simple process" title="How Donor Circle works" />
 
           <div className="relative mt-16 grid gap-8 lg:grid-cols-3">
             <div className="absolute left-[16%] right-[16%] top-10 hidden h-0.5 bg-gradient-to-r from-primary-200 via-accent-200 to-primary-200 lg:block" />
@@ -352,8 +434,8 @@ function Home() {
         </div>
       </section>
 
-      {/* ================= TRUST ================= */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700 px-6 py-24 lg:px-8">
+      {/* ================= TRUST (the one dark green band) ================= */}
+      <section id="trust" className="scroll-mt-28 relative overflow-hidden bg-gradient-to-br from-primary-800 to-primary-900 px-6 py-24 lg:px-8">
         <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-accent-500/20 blur-3xl" />
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
@@ -365,8 +447,8 @@ function Home() {
               Meaningful support.
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-8 text-primary-100">
-              Donor Circle is designed around verified organisations, so donors can discover needs shared by
-              registered NGOs and connect with them directly.
+              Donor Circle is designed around verified organisations, so donors can discover needs shared
+              by registered NGOs and connect with them directly.
             </p>
 
             <div className="mt-8 divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/5">
@@ -425,31 +507,38 @@ function Home() {
         </div>
       </section>
 
-      {/* ================= CTA ================= */}
-      <section className="bg-white px-6 py-24 lg:px-8">
-        <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-br from-primary-700 via-primary-800 to-primary-900 px-7 py-16 text-center shadow-2xl sm:px-12">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-300">Your support matters</p>
-          <h2 className="donor-display mt-4 text-4xl font-bold text-white sm:text-5xl">Ready to make a difference?</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-primary-100">
-            Join Donor Circle and become part of a community where people, organisations and meaningful causes
-            come together.
-          </p>
+      {/* ================= CTA (light and warm, to balance the green) ================= */}
+      <section id="cta" className={`${SECTION_PAD} bg-white`}>
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-accent-100 bg-accent-50 px-7 py-16 text-center sm:px-12">
+          <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-accent-100" />
+          <div className="pointer-events-none absolute -bottom-16 -right-16 h-56 w-56 rounded-full bg-primary-100/70" />
 
-          <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-            <Link
-              to="/register"
-              style={ACCENT_BG}
-              className="rounded-lg px-7 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:brightness-95 hover:shadow-xl"
-            >
-              Join as a donor
-            </Link>
+          <div className="relative">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-600">Your support matters</p>
+            <h2 className="donor-display mt-4 text-4xl font-bold text-slate-900 sm:text-5xl">
+              Ready to make a difference?
+            </h2>
+            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600">
+              Join Donor Circle and become part of a community where people, organisations and meaningful
+              causes come together.
+            </p>
 
-            <Link
-              to="/register-ngo"
-              className="rounded-lg border border-white/30 px-7 py-4 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10"
-            >
-              Register your NGO
-            </Link>
+            <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+              <Link
+                to="/register"
+                style={ACCENT_BG}
+                className="rounded-lg px-7 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:brightness-95 hover:shadow-xl"
+              >
+                Join as a donor
+              </Link>
+
+              <Link
+                to="/register-ngo"
+                className="rounded-lg border-2 border-primary-700 bg-white px-7 py-4 font-semibold text-primary-700 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-700 hover:text-white"
+              >
+                Register your NGO
+              </Link>
+            </div>
           </div>
         </div>
       </section>
