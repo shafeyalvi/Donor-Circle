@@ -2,6 +2,7 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const saveFile = require("../utils/storeFile");
+const { sendOtp, verifyOtp } = require("../utils/otp");
 
 // REGISTER
 exports.registerUser = async (req, res) => {
@@ -91,9 +92,16 @@ exports.registerUser = async (req, res) => {
       registrationNumber: role === "ngo" ? registrationNumber : undefined,
       address: role === "ngo" ? address : undefined,
       documents,
+      isVerified: false,
     });
 
     await newUser.save();
+
+    try {
+      await sendOtp(newUser);
+    } catch (e) {
+      console.error("OTP EMAIL ERROR:", e.message);
+    }
 
     res.status(201).json({
       message: "Registration successful",
@@ -115,24 +123,27 @@ exports.registerUser = async (req, res) => {
 // LOGIN
 exports.loginUser = async (req, res) => {
   try {
-    console.log("LOGIN content-type:", req.headers["content-type"]);
-    console.log("LOGIN body keys:", Object.keys(req.body || {}));
-
     const email = String(req.body?.email || "").trim();
     const password = String(req.body?.password || "");
 
     // Check if user exists (case-insensitive email)
     const user = await User.findOne({ email }).collation({ locale: "en", strength: 2 });
-    console.log("LOGIN user found:", !!user);
     if (!user) {
       return res.status(400).json({ message: "Invalid email or password" });
     }
 
     // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
-    console.log("LOGIN password match:", isMatch);
     if (!isMatch) {
       return res.status(400).json({ message: "Invalid email or password" });
+    }
+
+    if (user.isVerified === false) {
+      return res.status(403).json({
+        message: "Pehle email verify karo",
+        needsOtp: true,
+        email: user.email,
+      });
     }
 
     // Generate JWT token
@@ -227,7 +238,7 @@ exports.changePassword = async (req, res) => {
 // Get logged-in user's own profile
 exports.getProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select("-password");
+    const user = await User.findById(req.user.id).select("-password -otpHash");
     if (!user) return res.status(404).json({ message: "User not found" });
 
     res.status(200).json(user);
@@ -235,3 +246,27 @@ exports.getProfile = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
+// Verify OTP
+exports.verifyEmail = async (req, res) => {
+  try {
+    const { email, code } = req.body;
+    const ok = await verifyOtp(User, email, code);
+    if (!ok) return res.status(400).json({ message: "Code ghalat ya expire hai" });
+    res.json({ message: "Email verified" });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Resend OTP
+exports.resendOtp = async (req, res) => {
+  try {
+    const user = await User.findOne({ email: String(req.body.email), isVerified: false });
+    if (user) await sendOtp(user);
+    res.json({ message: "Code bhej diya" });
+  } catch (error) {
+    res.status(500).json({ message: "Email nahi ja saki" });
+  }
+};
+        
