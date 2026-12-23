@@ -27,7 +27,7 @@ export default function OtpScreen({ email }) {
       setMsg(data.message);
       return r.ok;
     } catch {
-      setMsg("Server error, dobara try karo");
+      setMsg("Server error, please try again");
       return false;
     }
   };
@@ -46,12 +46,12 @@ export default function OtpScreen({ email }) {
         {done ? (
           <>
             <h1 className="text-2xl font-bold">Email verified ✅</h1>
-            <Link to="/login" className={`${btn} block`}>Login karo</Link>
+            <Link to="/login" className={`${btn} block`}>Login</Link>
           </>
         ) : (
           <>
-            <h1 className="text-2xl font-bold">Email verify karo</h1>
-            <p className="mt-2 text-slate-500">{email} par code bheja hai (spam bhi dekho)</p>
+            <h1 className="text-2xl font-bold">Verify your email</h1>
+            <p className="mt-2 text-slate-500">We sent a code to {email} (check spam too)</p>
             <input
               inputMode="numeric"
               maxLength={6}
