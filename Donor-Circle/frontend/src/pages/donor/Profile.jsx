@@ -11,6 +11,7 @@ import {
   Toast,
   useToast,
 } from "../../components/donor/DonorUI";
+import { fileUrl } from "../../config";
 
 const PHONE_PATTERN = /^[+0-9\s-]{7,20}$/;
 
@@ -24,38 +25,56 @@ function Profile() {
   const storedUser = JSON.parse(localStorage.getItem("user") || "null");
   const token = localStorage.getItem("token");
 
+  // Values as they are saved on the server
   const initialValues = useMemo(
     () => ({
       name: storedUser?.name || "",
       phone: storedUser?.phone || "",
       city: storedUser?.city || "Karachi",
+      photo: storedUser?.photo || "",
     }),
     []
   );
 
   const [baseline, setBaseline] = useState(initialValues); // last saved values
-  const [form, setForm] = useState(initialValues);
+  const [form, setForm] = useState({
+    name: initialValues.name,
+    phone: initialValues.phone,
+    city: initialValues.city,
+  });
+  const [photoFile, setPhotoFile] = useState(null); // chosen, not saved yet
+  const [photoPreview, setPhotoPreview] = useState(null); // local preview of photoFile
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-  const [photoUrl, setPhotoUrl] = useState(null);
   const [toast, showToast] = useToast();
 
   // Free the preview URL when it changes or the page unmounts
   useEffect(() => {
     return () => {
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
     };
-  }, [photoUrl]);
+  }, [photoPreview]);
+
+  const savedPhotoUrl = baseline.photo ? fileUrl(baseline.photo) : null;
+  const displayPhoto = photoPreview || savedPhotoUrl;
 
   const isDirty =
-    form.name !== baseline.name || form.phone !== baseline.phone || form.city !== baseline.city;
+    form.name !== baseline.name ||
+    form.phone !== baseline.phone ||
+    form.city !== baseline.city ||
+    !!photoFile;
 
-  // Completeness: name, phone, city and a photo
+  // Completeness is based on SAVED data, so it matches what the server really has
   const completion = useMemo(() => {
-    const checks = [!!form.name.trim(), !!form.phone.trim(), !!form.city.trim(), !!photoUrl];
+    const checks = [
+      !!baseline.name.trim(),
+      !!baseline.phone.trim(),
+      !!baseline.city.trim(),
+      !!baseline.photo,
+    ];
     const done = checks.filter(Boolean).length;
     return { done, total: checks.length, pct: Math.round((done / checks.length) * 100) };
-  }, [form, photoUrl]);
+  }, [baseline]);
 
   const validate = (values) => {
     const next = {};
@@ -75,11 +94,14 @@ function Profile() {
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setPhotoUrl(URL.createObjectURL(file));
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
   };
 
   const handleDiscard = () => {
-    setForm(baseline);
+    setForm({ name: baseline.name, phone: baseline.phone, city: baseline.city });
+    setPhotoFile(null);
+    setPhotoPreview(null);
     setErrors({});
   };
 
@@ -88,19 +110,19 @@ function Profile() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
+    // FormData so the photo can be sent along with the text fields
+    const body = new FormData();
+    body.append("name", form.name.trim());
+    body.append("phone", form.phone.trim());
+    body.append("city", form.city.trim());
+    if (photoFile) body.append("photo", photoFile);
+
     setSaving(true);
     try {
       const res = await fetch(`${API}/auth/profile`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          phone: form.phone.trim(),
-          city: form.city.trim(),
-        }),
+        headers: { Authorization: `Bearer ${token}` },
+        body,
       });
 
       const data = await res.json();
@@ -110,8 +132,20 @@ function Profile() {
         return;
       }
 
-      localStorage.setItem("user", JSON.stringify(data.user));
-      setBaseline(form);
+      const user = data.user || {};
+      localStorage.setItem("user", JSON.stringify(user));
+
+      const saved = {
+        name: user.name ?? form.name.trim(),
+        phone: user.phone ?? form.phone.trim(),
+        city: user.city ?? form.city.trim(),
+        photo: user.photo ?? baseline.photo,
+      };
+
+      setBaseline(saved);
+      setForm({ name: saved.name, phone: saved.phone, city: saved.city });
+      setPhotoFile(null);
+      setPhotoPreview(null);
       showToast("success", "Profile updated successfully.");
     } catch {
       showToast("error", "Server error. Please try again.");
@@ -139,9 +173,9 @@ function Profile() {
             <aside className="space-y-6">
               <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
                 <div className="group relative mx-auto h-28 w-28">
-                  {photoUrl ? (
+                  {displayPhoto ? (
                     <img
-                      src={photoUrl}
+                      src={displayPhoto}
                       alt="Profile"
                       className="h-28 w-28 rounded-2xl object-cover shadow-lg transition-transform duration-500 group-hover:scale-105"
                     />
@@ -162,7 +196,7 @@ function Profile() {
                 </h2>
                 <span
                   style={ACCENT_BG}
-                  className="mt-2 inline-block rounded-md px-2.5 py-1 text-xs font-bold text-white"
+                  className="donor-font mt-2 inline-block rounded-md px-2.5 py-1 text-xs font-bold text-white"
                 >
                   Donor
                 </span>
@@ -237,7 +271,6 @@ function Profile() {
                     value={storedUser?.email || ""}
                     disabled
                     readOnly
-  
                   />
                   <p className="donor-font mt-1.5 flex items-center gap-1 text-xs text-slate-400">
                     <Icon name="lock" className="h-3 w-3" />
