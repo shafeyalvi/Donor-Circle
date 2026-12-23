@@ -81,8 +81,8 @@ function Section({ icon, title, subtitle, open, onToggle, children }) {
             <Icon name={icon} className="h-5 w-5" />
           </span>
           <span>
-            <span className="block text-base font-bold text-slate-900">{title}</span>
-            <span className="block text-sm text-slate-500">{subtitle}</span>
+            <span className="donor-display block text-base font-bold text-slate-900">{title}</span>
+            <span className="donor-font block text-sm text-slate-500">{subtitle}</span>
           </span>
         </span>
         <span
@@ -110,7 +110,7 @@ function Section({ icon, title, subtitle, open, onToggle, children }) {
 function PasswordField({ label, name, value, onChange, show, onToggleShow, placeholder, error, autoComplete }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-slate-700">{label}</label>
+      <label className="donor-font mb-2 block text-sm font-semibold text-slate-700">{label}</label>
       <div className="relative">
         <Icon name="lock" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
@@ -120,7 +120,7 @@ function PasswordField({ label, name, value, onChange, show, onToggleShow, place
           onChange={onChange}
           placeholder={placeholder}
           autoComplete={autoComplete}
-          className={`w-full rounded-lg border bg-white py-2.5 pl-11 pr-11 text-sm text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-4 focus:ring-primary-100 ${
+          className={`donor-font w-full rounded-lg border bg-white py-2.5 pl-11 pr-11 text-sm text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-4 focus:ring-primary-100 ${
             error ? "border-accent-400 focus:border-accent-500" : "border-slate-200 focus:border-primary-400"
           }`}
         />
@@ -133,7 +133,7 @@ function PasswordField({ label, name, value, onChange, show, onToggleShow, place
           <Icon name={show ? "eyeOff" : "eye"} className="h-4 w-4" />
         </button>
       </div>
-      {error && <p className="mt-1.5 text-xs font-medium text-accent-600">{error}</p>}
+      {error && <p className="donor-font mt-1.5 text-xs font-medium text-accent-600">{error}</p>}
     </div>
   );
 }
@@ -150,8 +150,8 @@ function Toggle({ checked, onChange, label, description, icon }) {
           <Icon name={icon} className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-sm font-semibold text-slate-900">{label}</p>
-          <p className="text-xs text-slate-500">{description}</p>
+          <p className="donor-display text-sm font-semibold text-slate-900">{label}</p>
+          <p className="donor-font text-xs text-slate-500">{description}</p>
         </div>
       </div>
 
@@ -299,7 +299,7 @@ function Settings() {
   const strength = strengthOf(passwordData.newPassword);
 
   return (
-    <>
+    <div className="donor-font">
       <DonorNavbar />
 
       <div className="portal-page min-h-screen bg-slate-50 px-4 pb-16 pt-28 sm:px-6 lg:px-10">
@@ -311,9 +311,9 @@ function Settings() {
             <div className="pointer-events-none absolute -bottom-20 right-1/3 h-48 w-48 rounded-full bg-primary-300/20 blur-3xl" />
 
             <div className="relative">
-              <p className="text-sm font-semibold text-accent-200">Account</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Settings</h1>
-              <p className="mt-2 max-w-xl text-base text-primary-100">
+              <p className="donor-font text-sm font-semibold text-accent-200">Account</p>
+              <h1 className="donor-display mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Settings</h1>
+              <p className="donor-font mt-2 max-w-xl text-base text-primary-100">
                 Manage your password, notifications and account security.
               </p>
             </div>
@@ -366,7 +366,7 @@ function Settings() {
                           />
                         ))}
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-500">
+                      <p className="donor-font mt-1.5 text-xs text-slate-500">
                         Strength: <span className="font-semibold text-slate-700">{STRENGTH_LABELS[strength]}</span>
                       </p>
                     </div>
@@ -389,7 +389,7 @@ function Settings() {
                   <button
                     onClick={handleUpdatePassword}
                     disabled={changingPassword}
-                    className="flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-700 hover:shadow-lg hover:shadow-primary-600/30 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="donor-font flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-700 hover:shadow-lg hover:shadow-primary-600/30 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Icon name="shield" className="h-4 w-4" />
                     {changingPassword ? "Updating..." : "Update password"}
@@ -439,10 +439,8 @@ function Settings() {
                     <Icon name="alert" className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-base font-bold text-slate-900">Delete account</p>
-                    <p className="text-sm text-slate-500">
-                      This is permanent and cannot be undone.
-                    </p>
+                    <p className="donor-display text-base font-bold text-slate-900">Delete account</p>
+                    <p className="donor-font text-sm text-slate-500">This is permanent and cannot be undone.</p>
                   </div>
                 </div>
 
@@ -451,7 +449,7 @@ function Settings() {
                     setDeleteText("");
                     setDeleteOpen(true);
                   }}
-                  className="flex items-center gap-2 rounded-lg border border-accent-300 px-4 py-2.5 text-sm font-semibold text-accent-700 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-500 hover:bg-accent-500 hover:text-white hover:shadow-lg"
+                  className="donor-font flex items-center gap-2 rounded-lg border border-accent-300 px-4 py-2.5 text-sm font-semibold text-accent-700 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-500 hover:bg-accent-500 hover:text-white hover:shadow-lg"
                 >
                   <Icon name="trash" className="h-4 w-4" />
                   Delete account
@@ -467,13 +465,13 @@ function Settings() {
                 <Icon name="heart" className="h-5 w-5" />
               </span>
               <div>
-                <p className="font-bold">Need help with your account?</p>
-                <p className="text-sm text-accent-50">Our team is here if you get stuck.</p>
+                <p className="donor-display font-bold">Need help with your account?</p>
+                <p className="donor-font text-sm text-accent-50">Our team is here if you get stuck.</p>
               </div>
             </div>
             <Link
               to="/donor/profile"
-              className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-accent-700 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-50 hover:shadow-lg"
+              className="donor-font rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-accent-700 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-50 hover:shadow-lg"
             >
               Go to profile
             </Link>
@@ -485,7 +483,7 @@ function Settings() {
       {deleteOpen && (
         <div
           onClick={() => setDeleteOpen(false)}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+          className="donor-font fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -504,8 +502,8 @@ function Settings() {
               </button>
             </div>
 
-            <h3 className="mt-5 text-lg font-bold text-slate-900">Delete your account?</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
+            <h3 className="donor-display mt-5 text-lg font-bold text-slate-900">Delete your account?</h3>
+            <p className="donor-font mt-2 text-sm leading-6 text-slate-500">
               All your offers and updates will be removed. Type <span className="font-bold text-slate-800">DELETE</span> to confirm.
             </p>
 
@@ -513,13 +511,13 @@ function Settings() {
               value={deleteText}
               onChange={(e) => setDeleteText(e.target.value)}
               placeholder="Type DELETE"
-              className="mt-4 w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm outline-none transition-all focus:border-accent-400 focus:ring-4 focus:ring-accent-100"
+              className="donor-font mt-4 w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm outline-none transition-all focus:border-accent-400 focus:ring-4 focus:ring-accent-100"
             />
 
             <div className="mt-6 flex gap-3">
               <button
                 onClick={() => setDeleteOpen(false)}
-                className="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="donor-font flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
                 Cancel
               </button>
@@ -527,7 +525,7 @@ function Settings() {
                 onClick={handleDelete}
                 disabled={deleteText !== "DELETE" || deleting}
                 style={ACCENT_BG}
-                className="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:brightness-95 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                className="donor-font flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:brightness-95 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {deleting ? "Deleting..." : "Delete account"}
               </button>
@@ -539,7 +537,7 @@ function Settings() {
       {/* Toast */}
       {toast && (
         <div
-          className={`portal-item fixed bottom-6 right-6 z-[70] flex max-w-sm items-center gap-3 rounded-xl px-5 py-4 text-sm font-medium text-white shadow-2xl ${
+          className={`donor-font portal-item fixed bottom-6 right-6 z-[70] flex max-w-sm items-center gap-3 rounded-xl px-5 py-4 text-sm font-medium text-white shadow-2xl ${
             toast.type === "success" ? "bg-primary-600" : "bg-accent-600"
           }`}
         >
@@ -547,7 +545,7 @@ function Settings() {
           {toast.text}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
