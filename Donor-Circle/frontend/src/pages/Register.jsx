@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL } from "../config";
+import OtpScreen from "./OtpScreen";
+
 
 const ICON_PATHS = {
   user: "M20 21a8 8 0 00-16 0M12 13a4 4 0 100-8 4 4 0 000 8",
@@ -90,6 +92,8 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [documents, setDocuments] = useState([]);
+  const [otpEmail, setOtpEmail] = useState("");
+if (otpEmail) return <OtpScreen email={otpEmail} />;
 
   const handleFileChange = (e) => {
     setDocuments(Array.from(e.target.files));
@@ -132,7 +136,7 @@ function Register() {
         return;
       }
 
-      alert("Registration successful! Please login.");
+      setOtpEmail(formData.email);
     } catch (err) {
       setError("Server error. Please try again.");
     }
