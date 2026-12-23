@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { API_URL } from "../config";
+import OtpScreen from "./OtpScreen";
 
 const ICON_PATHS = {
   mail: "M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM3 7l9 6 9-6",
@@ -69,6 +70,8 @@ function Login() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [otpEmail, setOtpEmail] = useState("");
+if (otpEmail) return <OtpScreen email={otpEmail} />;
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -88,6 +91,16 @@ function Login() {
       const data = await response.json();
 
       if (!response.ok) {
+        if (data.needsOtp) {
+  fetch(`${API_URL}/api/auth/resend-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: data.email }),
+  });
+  setLoading(false);
+  setOtpEmail(data.email);
+  return;
+        }
         setError(data.message || "Login failed");
         setLoading(false);
         return;
