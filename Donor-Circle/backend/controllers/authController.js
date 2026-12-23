@@ -140,7 +140,7 @@ exports.loginUser = async (req, res) => {
 
     if (user.isVerified === false) {
       return res.status(403).json({
-        message: "Pehle email verify karo",
+        message: "Please verify your email first",
         needsOtp: true,
         email: user.email,
       });
@@ -252,7 +252,7 @@ exports.verifyEmail = async (req, res) => {
   try {
     const { email, code } = req.body;
     const ok = await verifyOtp(User, email, code);
-    if (!ok) return res.status(400).json({ message: "Code ghalat ya expire hai" });
+    if (!ok) return res.status(400).json({ message: "Invalid or expired code" });
     res.json({ message: "Email verified" });
   } catch (error) {
     res.status(500).json({ message: "Server error" });
@@ -264,9 +264,9 @@ exports.resendOtp = async (req, res) => {
   try {
     const user = await User.findOne({ email: String(req.body.email), isVerified: false });
     if (user) await sendOtp(user);
-    res.json({ message: "Code bhej diya" });
+    res.json({ message: "Code Sent" });
   } catch (error) {
-    res.status(500).json({ message: "Email nahi ja saki" });
+    res.status(500).json({ message: "Couldn't send email" });
   }
 };
         
