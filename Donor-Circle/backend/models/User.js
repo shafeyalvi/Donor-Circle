@@ -42,15 +42,22 @@ const userSchema = new mongoose.Schema(
       },
     },
     isBlocked: {
-  type: Boolean,
-  default: false,
-},
-documents: [
-  {
-    originalName: String,
-    fileName: String,
-  },
-],
+      type: Boolean,
+      default: false,
+    },
+    documents: [
+      {
+        originalName: String,
+        fileName: String,
+      },
+    ],
+
+    // Email OTP fields
+    isVerified: { type: Boolean },
+    otpHash: { type: String },
+    otpExpires: { type: Date },
+    otpSentAt: { type: Date },
+    otpTries: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
