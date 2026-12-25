@@ -272,29 +272,9 @@ function Home() {
               <div className="relative rounded-[2rem] border border-white bg-white/80 p-6 shadow-2xl shadow-primary-900/10 backdrop-blur">
                 <img src={donorImage} alt="Donor Circle" className="h-auto w-full object-contain" />
               </div>
-
-              {/* Floating card: no numbers, only what is true */}
-              <div className="absolute -left-4 top-10 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white">
-                  <Icon name="shield" className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="donor-display text-sm font-bold text-slate-900">Verified NGOs only</p>
-                  <p className="text-xs text-slate-500">Every organisation is reviewed first</p>
-                </div>
-              </div>
-
-              <div className="absolute -bottom-5 right-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xl">
-                <span style={ACCENT_BG} className="flex h-10 w-10 items-center justify-center rounded-xl text-white">
-                  <Icon name="heart" className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="donor-display text-sm font-bold text-slate-900">{CAUSES.length} causes</p>
-                  <p className="text-xs text-slate-500">Choose where you help</p>
-                </div>
-              </div>
             </div>
           </div>
+
 
           {/* Stats (live counts to be wired later) */}
           <div className="mt-20 grid grid-cols-2 gap-4 lg:grid-cols-4">
