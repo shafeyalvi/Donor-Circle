@@ -11,7 +11,7 @@ import {
   Toast,
   useToast,
 } from "../../components/donor/DonorUI";
-import { fileUrl } from "../../config";
+
 
 const PHONE_PATTERN = /^[+0-9\s-]{7,20}$/;
 
@@ -55,7 +55,19 @@ function Profile() {
     };
   }, [photoPreview]);
 
-  const savedPhotoUrl = baseline.photo ? fileUrl(baseline.photo) : null;
+    const savedPhotoUrl = baseline.photo || null;
+
+  useEffect(() => {
+    fetch(`${API}/auth/profile`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((u) => {
+        if (!u) return;
+        const saved = { name: u.name || "", phone: u.phone || "", city: u.city || "Karachi", photo: u.photo || "" };
+        setBaseline(saved);
+        setForm({ name: saved.name, phone: saved.phone, city: saved.city });
+      })
+      .catch(() => {});
+  }, []);
   const displayPhoto = photoPreview || savedPhotoUrl;
 
   const isDirty =
@@ -94,8 +106,24 @@ function Profile() {
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setPhotoFile(file);
-    setPhotoPreview(URL.createObjectURL(file));
+
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 200;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, 200, 200);
+      const side = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 200, 200);
+      const data = canvas.toDataURL("image/jpeg", 0.8);
+      setPhotoFile(data);
+      setPhotoPreview(data);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => showToast("error", "Please choose a JPG or PNG image.");
+    img.src = url;
   };
 
   const handleDiscard = () => {
@@ -110,19 +138,19 @@ function Profile() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
-    // FormData so the photo can be sent along with the text fields
-    const body = new FormData();
-    body.append("name", form.name.trim());
-    body.append("phone", form.phone.trim());
-    body.append("city", form.city.trim());
-    if (photoFile) body.append("photo", photoFile);
+        const body = {
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      city: form.city.trim(),
+    };
+    if (photoFile) body.photo = photoFile;
 
     setSaving(true);
     try {
       const res = await fetch(`${API}/auth/profile`, {
         method: "PUT",
-        headers: { Authorization: `Bearer ${token}` },
-        body,
+         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
       });
 
       const data = await res.json();
