@@ -88,12 +88,6 @@ const TRUST_POINTS = [
   { label: "Direct donor and NGO connection", value: "Enabled" },
 ];
 
-const STATS = [
-  { icon: "shield", value: "120+", label: "Verified NGOs" },
-  { icon: "users", value: "8K+", label: "Active donors" },
-  { icon: "handshake", value: "Direct", label: "Help and support" },
-  { icon: "clipboard", value: "6", label: "Causes to support" },
-];
 
 const HERO_CHECKS = ["Verified NGOs", "Organised needs", "Direct connection"];
 
@@ -167,6 +161,22 @@ function Home() {
   const location = useLocation();
   const [needs, setNeeds] = useState([]);
   const [loadingNeeds, setLoadingNeeds] = useState(true);
+  
+    const [counts, setCounts] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_URL}/api/stats`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(setCounts)
+      .catch(() => {});
+  }, []);
+
+  const STATS = [
+    { icon: "shield", value: counts?.ngos ?? "—", label: "Verified NGOs" },
+    { icon: "users", value: counts?.donors ?? "—", label: "Registered donors" },
+    { icon: "handshake", value: "Direct", label: "Help and support" },
+    { icon: "clipboard", value: CAUSES.length, label: "Causes to support" },
+  ];
 
   // When arriving from another page with a section hash (e.g. /#causes), scroll to it
   useEffect(() => {
