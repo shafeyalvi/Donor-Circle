@@ -38,13 +38,31 @@ const SOCIAL = [
   },
 ];
 
+// Every link points to a section on the landing page (no separate pages exist for these)
 const QUICK_LINKS = [
-  { label: "Home", to: "/" },
-  { label: "Explore needs", to: "/needs" },
-  { label: "Verified NGOs", to: "/ngos" },
+  { label: "Home", to: "/", isHome: true },
+  { label: "About us", to: "/#about" },
+  { label: "Causes", to: "/#causes" },
+  { label: "Live needs", to: "/#needs" },
+  { label: "How it works", to: "/#how-it-works" },
+  { label: "Verified NGOs", to: "/#trust" },
 ];
 
+const linkClass =
+  "group flex items-center gap-2 text-primary-100 transition-colors duration-200 hover:text-accent-300";
+
+const arrowClass =
+  "h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100";
+
 function Footer() {
+  // On the landing page, "Home" scrolls to the top instead of doing nothing
+  const handleHomeClick = (e) => {
+    if (window.location.pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   return (
     <footer className="donor-font relative overflow-hidden bg-gradient-to-br from-primary-900 via-primary-800 to-primary-900 text-white">
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent-500/15 blur-3xl" />
@@ -90,34 +108,19 @@ function Footer() {
         <div>
           <h3 className="donor-display text-lg font-bold">Quick links</h3>
 
-          <ul className="mt-5 space-y-3">
+          <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3">
             {QUICK_LINKS.map((link) => (
               <li key={link.label}>
                 <Link
                   to={link.to}
-                  className="group flex items-center gap-2 text-primary-100 transition-colors duration-200 hover:text-accent-300"
+                  onClick={link.isHome ? handleHomeClick : undefined}
+                  className={linkClass}
                 >
-                  <Icon
-                    name="arrowRight"
-                    className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-                  />
+                  <Icon name="arrowRight" className={arrowClass} />
                   {link.label}
                 </Link>
               </li>
             ))}
-
-            <li>
-              <a
-                href="/#about"
-                className="group flex items-center gap-2 text-primary-100 transition-colors duration-200 hover:text-accent-300"
-              >
-                <Icon
-                  name="arrowRight"
-                  className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-                />
-                About us
-              </a>
-            </li>
           </ul>
         </div>
 
