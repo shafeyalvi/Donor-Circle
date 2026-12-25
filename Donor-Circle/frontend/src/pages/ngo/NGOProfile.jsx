@@ -38,6 +38,14 @@ const QUICK_LINKS = [
   { to: "/ngo/settings", icon: "settings", label: "Settings" },
 ];
 
+// Only the text fields that are editable in this form
+const textOf = (values) => ({
+  ngoName: values.ngoName,
+  registrationNumber: values.registrationNumber,
+  phone: values.phone,
+  address: values.address,
+});
+
 function TextArea({ className = "", ...props }) {
   return (
     <div className={className}>
@@ -56,13 +64,17 @@ function FieldLabel({ children }) {
 function NGOProfile() {
   const storedUser = JSON.parse(localStorage.getItem("user") || "null");
 
+  // Values as they are saved on the server (photo included)
   const [baseline, setBaseline] = useState({
     ngoName: storedUser?.ngoName || "",
     registrationNumber: storedUser?.registrationNumber || "",
     phone: storedUser?.phone || "",
     address: storedUser?.address || "",
+    photo: storedUser?.photo || "",
   });
-  const [form, setForm] = useState(baseline);
+  const [form, setForm] = useState(() => textOf(baseline));
+  const [photoFile, setPhotoFile] = useState(null); // chosen, not saved yet
+  const [photoPreview, setPhotoPreview] = useState(null); // local preview of photoFile
   const [documents, setDocuments] = useState([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [errors, setErrors] = useState({});
@@ -77,6 +89,13 @@ function NGOProfile() {
     focus: FOCUS_OPTIONS[0].value,
     about: "",
   });
+
+  // Free the preview URL when it changes or the page unmounts
+  useEffect(() => {
+    return () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+    };
+  }, [photoPreview]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -94,10 +113,11 @@ function NGOProfile() {
             registrationNumber: data.registrationNumber || "",
             phone: data.phone || "",
             address: data.address || "",
+            photo: data.photo || data.user?.photo || "",
           };
           setDocuments(data.documents || []);
           setBaseline(next);
-          setForm(next);
+          setForm(textOf(next));
         }
       } catch (err) {
         console.log(err);
@@ -109,27 +129,29 @@ function NGOProfile() {
     fetchProfile();
   }, []);
 
-  useEffect(() => {
-    // Keep the header in sync after a successful save
-  }, [baseline]);
+  const savedPhotoUrl = baseline.photo ? fileUrl(baseline.photo) : null;
+  const displayPhoto = photoPreview || savedPhotoUrl;
 
   const isDirty =
     form.ngoName !== baseline.ngoName ||
     form.registrationNumber !== baseline.registrationNumber ||
     form.phone !== baseline.phone ||
-    form.address !== baseline.address;
+    form.address !== baseline.address ||
+    !!photoFile;
 
+  // Completeness is based on SAVED data, so it matches what the server really has
   const completion = useMemo(() => {
     const checks = [
-      !!form.ngoName.trim(),
-      !!form.registrationNumber.trim(),
-      !!form.phone.trim(),
-      !!form.address.trim(),
+      !!baseline.ngoName.trim(),
+      !!baseline.registrationNumber.trim(),
+      !!baseline.phone.trim(),
+      !!baseline.address.trim(),
       documents.length > 0,
+      !!baseline.photo,
     ];
     const done = checks.filter(Boolean).length;
     return { done, total: checks.length, pct: Math.round((done / checks.length) * 100) };
-  }, [form, documents]);
+  }, [baseline, documents]);
 
   const verified = storedUser?.verificationStatus === "approved";
 
@@ -137,6 +159,13 @@ function NGOProfile() {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
   };
 
   const validate = () => {
@@ -149,7 +178,9 @@ function NGOProfile() {
   };
 
   const handleDiscard = () => {
-    setForm(baseline);
+    setForm(textOf(baseline));
+    setPhotoFile(null);
+    setPhotoPreview(null);
     setErrors({});
   };
 
@@ -159,16 +190,34 @@ function NGOProfile() {
     if (Object.keys(nextErrors).length) return;
 
     const token = localStorage.getItem("token");
+    const textData = {
+      ngoName: form.ngoName.trim(),
+      registrationNumber: form.registrationNumber.trim(),
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+    };
+
+    let requestBody;
+    let headers = { Authorization: `Bearer ${token}` };
+
+    if (photoFile) {
+      // Photo chosen: send everything as multipart form data
+      requestBody = new FormData();
+      Object.entries(textData).forEach(([key, value]) => requestBody.append(key, value));
+      requestBody.append("photo", photoFile);
+    } else {
+      // No photo: plain JSON, works with the current backend
+      requestBody = JSON.stringify(textData);
+      headers = { ...headers, "Content-Type": "application/json" };
+    }
+
     setSaving(true);
 
     try {
       const res = await fetch(`${API}/auth/profile`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
+        headers,
+        body: requestBody,
       });
 
       const data = await res.json();
@@ -178,8 +227,21 @@ function NGOProfile() {
         return;
       }
 
-      localStorage.setItem("user", JSON.stringify(data.user));
-      setBaseline(form);
+      const user = data.user || {};
+      localStorage.setItem("user", JSON.stringify(user));
+
+      const saved = {
+        ngoName: user.ngoName ?? textData.ngoName,
+        registrationNumber: user.registrationNumber ?? textData.registrationNumber,
+        phone: user.phone ?? textData.phone,
+        address: user.address ?? textData.address,
+        photo: user.photo ?? baseline.photo,
+      };
+
+      setBaseline(saved);
+      setForm(textOf(saved));
+      setPhotoFile(null);
+      setPhotoPreview(null);
       showToast("success", "Profile updated successfully.");
     } catch {
       showToast("error", "Server error. Please try again.");
@@ -208,12 +270,27 @@ function NGOProfile() {
             <aside className="space-y-6">
               {/* Identity card */}
               <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-                <div className="donor-display mx-auto flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-4xl font-bold text-white shadow-lg transition-transform duration-500 hover:scale-105">
-                  {initial}
+                <div className="group relative mx-auto h-24 w-24">
+                  {displayPhoto ? (
+                    <img
+                      src={displayPhoto}
+                      alt="Organisation logo"
+                      className="h-24 w-24 rounded-2xl object-cover shadow-lg transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="donor-display flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-4xl font-bold text-white shadow-lg transition-transform duration-500 group-hover:scale-105">
+                      {initial}
+                    </div>
+                  )}
+
+                  <label className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-2xl bg-slate-900/50 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <Icon name="camera" className="h-6 w-6" />
+                    <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
+                  </label>
                 </div>
 
                 <h2 className="donor-display mt-5 text-xl font-bold text-slate-900">
-                  {form.ngoName || storedUser?.name || "Your organisation"}
+                  {baseline.ngoName || storedUser?.name || "Your organisation"}
                 </h2>
 
                 <span
