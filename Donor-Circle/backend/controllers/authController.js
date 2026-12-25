@@ -180,6 +180,13 @@ exports.updateProfile = async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found" });
 
     const { name, phone, address, ngoName, registrationNumber } = req.body;
+        const { photo } = req.body;
+    if (photo !== undefined) {
+      if (photo && (!/^data:image\/(jpeg|png);base64,/.test(photo) || photo.length > 90000)) {
+        return res.status(400).json({ message: "Please choose a smaller JPG or PNG image" });
+      }
+      user.photo = photo;
+    }
 
     if (name) user.name = name;
     if (phone) user.phone = phone;
@@ -201,6 +208,7 @@ exports.updateProfile = async (req, res) => {
         registrationNumber: user.registrationNumber,
         address: user.address,
         verificationStatus: user.verificationStatus,
+        photo: user.photo,
       },
     });
   } catch (error) {
