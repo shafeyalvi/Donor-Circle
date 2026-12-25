@@ -4,6 +4,19 @@ const mailer = require('nodemailer').createTransport({
   auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }
 });
 const hash = c => crypto.createHmac('sha256', process.env.OTP_SECRET).update(c).digest('hex');
+const safe = s => String(s).replace(/[&<>"]/g, '');
+
+const template = (name, code) => `
+<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #ddd;border-radius:12px;text-align:center">
+  <h2 style="color:#4f8a55">Donor Circle</h2>
+  <h3>Please verify your email, ${safe(name)}</h3>
+  <p>Your verification code is:</p>
+  <p style="font-size:32px;font-weight:bold;letter-spacing:8px">${code}</p>
+  <p>This code is valid for <b>10 minutes</b>.</p>
+  <p><b>Please don't share this code with anyone.</b></p>
+  <p style="color:#888;font-size:12px">If you didn't register, ignore this email.</p>
+  <p>Thanks,<br>The Donor Circle Team</p>
+</div>`;
 
 async function sendOtp(user) {
   if (user.otpSentAt && Date.now() - user.otpSentAt < 60000) return;
@@ -11,9 +24,13 @@ async function sendOtp(user) {
   Object.assign(user, { otpHash: hash(code), otpExpires: Date.now() + 600000,
     otpSentAt: Date.now(), otpTries: 0 });
   await user.save();
-  await mailer.sendMail({ from: `DonorCircle <${process.env.MAIL_USER}>`,
-    to: user.email, subject: 'Your verification code',
-    text: `Your code is ${code}. It expires in 10 minutes.` });
+  await mailer.sendMail({
+    from: `"Donor Circle" <${process.env.MAIL_USER}>`,
+    to: user.email,
+    subject: 'Verify your Donor Circle account',
+    text: `Your code is ${code}. It expires in 10 minutes.`,
+    html: template(user.name, code)
+  });
 }
 
 async function verifyOtp(User, email, code) {
