@@ -18,6 +18,7 @@ const userSchema = new mongoose.Schema(
     phone: {
       type: String,
     },
+        photo: { type: String },
     role: {
       type: String,
       enum: ["donor", "ngo", "admin"],
