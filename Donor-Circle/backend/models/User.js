@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema(
       type: String,
     },
         photo: { type: String },
+        city: { type: String },
     role: {
       type: String,
       enum: ["donor", "ngo", "admin"],
