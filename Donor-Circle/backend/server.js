@@ -4,6 +4,7 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const path = require("path");
 const fs = require("fs");
+const User = require("./models/User");
 
 dotenv.config();
 
@@ -36,6 +37,17 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.get("/api/health", (req, res) => {
   res.send("Donor Circle API is running...");
+});
+app.get("/api/stats", async (req, res) => {
+  try {
+    const [ngos, donors] = await Promise.all([
+      User.countDocuments({ role: "ngo", verificationStatus: "approved", isBlocked: { $ne: true } }),
+      User.countDocuments({ role: "donor", isVerified: { $ne: false }, isBlocked: { $ne: true } }),
+    ]);
+    res.json({ ngos, donors });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
 });
 
 app.use("/api/auth", authRoutes);
